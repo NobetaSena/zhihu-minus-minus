@@ -590,7 +590,10 @@ export default function QuestionDetail() {
                     <BouncyButton
                       accessibilityRole="button"
                       accessibilityLabel="展开问题描述"
-                      onPress={() => setDetailExpanded(true)}
+                      onPress={() => {
+                        detailCollapse.beforeExpand();
+                        setDetailExpanded(true);
+                      }}
                     >
                       <QuestionDetailSummary
                         text={question.excerpt?.replace(/<[^>]+>/g, '') || ''}
@@ -749,6 +752,7 @@ export default function QuestionDetail() {
       followMutation.isPending,
       detailExpanded,
       detailCollapse.beforeCollapse,
+      detailCollapse.beforeExpand,
       detailCollapse.onLayout,
       primaryColor,
       linkColor,
