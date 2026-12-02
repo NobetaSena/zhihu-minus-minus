@@ -1,5 +1,5 @@
-import { requireNativeView, requireOptionalNativeModule } from 'expo';
-import { Platform, View, type ViewProps } from 'react-native';
+import { requireOptionalNativeModule } from 'expo';
+import { Platform } from 'react-native';
 
 export interface PredictiveBackEvent {
   phase: 'commit' | 'finish';
@@ -32,21 +32,16 @@ const previewModule =
     : null;
 export const supportsPredictiveBack = previewModule !== null;
 
-type BackSwipeHostProps = ViewProps & { allowContentSwipe?: boolean };
-
-// Keep the same host type for the route's lifetime so changing eligibility
-// preserves its scroll position, focused controls and in-progress drafts.
-export const BackSwipeHost =
-  previewModule && globalThis.expo?.getViewConfig?.(moduleName, undefined)
-    ? requireNativeView<BackSwipeHostProps>(moduleName)
-    : View;
-
 export function setPredictiveBackTarget(routeKey: string | null): void {
   previewModule?.setTarget(routeKey);
 }
 
 export function predictiveBackSurfaceId(routeKey: string): string {
   return `zhihu-back-surface-${routeKey}`;
+}
+
+export function predictiveBackDestinationId(sourceKey: string): string {
+  return `zhihu-back-destination-${sourceKey}`;
 }
 
 /** Restore the still-mounted source if navigation declined a committed gesture. */

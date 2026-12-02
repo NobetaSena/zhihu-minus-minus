@@ -50,7 +50,7 @@ import { GlassNavigationButton } from '@/components/navigation/GlassNavigationBu
 import { useIsLiquidGlassActive } from '@/components/surfaces/FloatingSurface';
 import { useRuntimeThemeColors } from '@/components/Themed';
 import {
-  BackSwipeHost,
+  predictiveBackDestinationId,
   predictiveBackSurfaceId,
   supportsPredictiveBack,
 } from '@/modules/predictive-back';
@@ -101,19 +101,6 @@ type RetainedRoute = {
   height: number;
   twoPane: boolean;
 };
-
-// These pages scroll vertically. Other routes, including readers and galleries,
-// keep the content area available to pagers, media and horizontal gestures.
-const contentSwipeRoutes = new Set([
-  'settings/index',
-  'settings/appearance',
-  'settings/app-icon',
-  'settings/features',
-  'settings/filter',
-  'settings/diagnostics',
-  'about',
-  'releases',
-]);
 
 function StackContent(props: ContentProps) {
   const mode = useSettingsStore((s) => s.largeScreenLayoutMode);
@@ -367,6 +354,8 @@ function AdaptiveStackContent({
               const retainedRoute =
                 retained?.route.key === route.key ? retained : null;
               const isExiting = retainedRoute !== null;
+              const previewSource =
+                route.key === previousKey ? target : undefined;
               const descriptor =
                 retainedRoute?.descriptor ?? descriptors[route.key];
               const isList = route.key === panes.listKey;
@@ -391,11 +380,16 @@ function AdaptiveStackContent({
                   height={retainedRoute?.height ?? height}
                   visible={visible}
                   predictiveExit={retainedRoute?.predictiveExit === true}
-                  previewDestination={!!target && route.key === previousKey}
+                  previewDestination={!!previewSource}
+                  backdropColor={
+                    previewSource || route.key === committed?.destination
+                      ? colors.background
+                      : undefined
+                  }
                   background={
                     Platform.OS === 'android' &&
                     !visible &&
-                    ((!!target && route.key === previousKey) ||
+                    (!!previewSource ||
                       (!transition.current.returning &&
                         underlayKeys.includes(route.key)))
                   }
@@ -413,9 +407,10 @@ function AdaptiveStackContent({
                   transitionSequence={transition.current.sequence}
                 >
                   <AdaptiveScreen
-                    routeKey={route.key}
-                    allowContentSwipe={
-                      route.key === target && contentSwipeRoutes.has(route.name)
+                    surfaceId={
+                      previewSource
+                        ? predictiveBackDestinationId(previewSource)
+                        : predictiveBackSurfaceId(route.key)
                     }
                     options={descriptor.options}
                     canGoBack={(retainedRoute?.index ?? state.index) > 0}
@@ -455,6 +450,7 @@ function RoutePane({
   visible,
   predictiveExit,
   previewDestination,
+  backdropColor,
   background,
   active,
   exiting,
@@ -474,6 +470,7 @@ function RoutePane({
   visible: boolean;
   predictiveExit: boolean;
   previewDestination: boolean;
+  backdropColor?: string;
   background: boolean;
   active: boolean;
   exiting: boolean;
@@ -606,7 +603,15 @@ function RoutePane({
       importantForAccessibility={
         visible && !exiting ? 'auto' : 'no-hide-descendants'
       }
-      style={[styles.route, frame, { opacity: visible || background ? 1 : 0 }]}
+      style={[
+        styles.route,
+        frame,
+        // Mask the older route through the margins of a shrinking destination.
+        {
+          opacity: visible || background ? 1 : 0,
+          backgroundColor: backdropColor,
+        },
+      ]}
     >
       <Animated.View
         testID={`${testID}-transition`}
@@ -645,16 +650,14 @@ function RoutePane({
 }
 
 function AdaptiveScreen({
-  routeKey,
-  allowContentSwipe,
+  surfaceId,
   options,
   children,
   onBack,
   canGoBack,
   previousTitle,
 }: {
-  routeKey: string;
-  allowContentSwipe: boolean;
+  surfaceId: string;
   options: NativeStackNavigationOptions;
   children: React.ReactNode;
   onBack: () => void;
@@ -672,19 +675,12 @@ function AdaptiveScreen({
       ? options.headerTintColor
       : colors.primary;
   const itemProps = { tintColor, canGoBack };
-  // Native owns this surface's alpha, transform and outline during Back.
+  // Native owns this surface's scale, exit translation and rounded outline during Back.
   // Its ancestors handle layout, visibility and ordinary route transitions.
   return (
-    <BackSwipeHost
-      allowContentSwipe={
-        Platform.OS === 'android' ? allowContentSwipe : undefined
-      }
+    <View
       collapsable={Platform.OS === 'android' ? false : undefined}
-      nativeID={
-        Platform.OS === 'android'
-          ? predictiveBackSurfaceId(routeKey)
-          : undefined
-      }
+      nativeID={Platform.OS === 'android' ? surfaceId : undefined}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       {shown ? (
@@ -736,7 +732,7 @@ function AdaptiveScreen({
           <View style={styles.container}>{children}</View>
         </HeaderHeightContext.Provider>
       </HeaderShownContext.Provider>
-    </BackSwipeHost>
+    </View>
   );
 }
 
