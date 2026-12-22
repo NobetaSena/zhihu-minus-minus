@@ -1153,6 +1153,10 @@ test('a followed person is shown with a picture, and the writer in the excerpt',
     params: { id: 'author', avatar: '', name: '合成作者' },
   });
 
+  // Without words to put it in front of, the writer keeps a row.
+  await host.rerender(<FeedCard item={{ ...liked, excerpt: '' }} />);
+  expect(host.getByText('合成作者')).toBeTruthy();
+
   // Their own post needs no second name.
   await host.rerender(
     <FeedCard

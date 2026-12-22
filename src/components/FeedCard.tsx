@@ -51,7 +51,11 @@ import { BouncyButton } from './BouncyButton';
 import { CustomContextMenu, type MenuOption } from './CustomContextMenu';
 import { useContentCardSurface } from './contentCardSurface';
 import { FeedCardPreview } from './FeedCardPreview';
-import { FeedExcerpt, stripFeedExcerptTags } from './FeedExcerpt';
+import {
+  FeedExcerpt,
+  hasFeedExcerptText,
+  stripFeedExcerptTags,
+} from './FeedExcerpt';
 import { type ShareContentType, ShareMenu } from './ShareMenu';
 import { Text, useThemeColor, View } from './Themed';
 
@@ -316,23 +320,31 @@ const FeedCardComponent = ({
     () => (actor ? getCachedImageSource(actor.avatar) : undefined),
     [actor],
   );
-  const excerptPrefix =
-    actor && !item.hideAuthor ? (
-      <NativeText
-        accessibilityRole={authorId ? 'link' : undefined}
-        style={{ color: nameColor, fontWeight: '600' }}
-        onPress={
-          authorId
-            ? (event) => {
-                event.stopPropagation();
-                openAuthor();
-              }
-            : undefined
-        }
-      >
-        {item.author.name}：
-      </NativeText>
-    ) : undefined;
+  const namesWriterInExcerpt =
+    actor !== undefined &&
+    !item.hideAuthor &&
+    hasFeedExcerptText(
+      item.excerpt,
+      item.type === 'pins' && Array.isArray(item.content)
+        ? item.content
+        : undefined,
+    );
+  const excerptPrefix = namesWriterInExcerpt ? (
+    <NativeText
+      accessibilityRole={authorId ? 'link' : undefined}
+      style={{ color: nameColor, fontWeight: '600' }}
+      onPress={
+        authorId
+          ? (event) => {
+              event.stopPropagation();
+              openAuthor();
+            }
+          : undefined
+      }
+    >
+      {item.author.name}：
+    </NativeText>
+  ) : undefined;
   const isAuthenticated = hasAuthenticationCookie(cookies);
 
   useEffect(() => {
@@ -645,7 +657,12 @@ const FeedCardComponent = ({
             >
               {actor.name}
             </Text>
-            <Text type="secondary" className="ml-1.5" style={{ fontSize: 13 }}>
+            <Text
+              type="secondary"
+              className="ml-1.5 shrink"
+              style={{ fontSize: 13 }}
+              numberOfLines={1}
+            >
               {item.actionText?.slice(actor.name.length).trim()}
             </Text>
           </BouncyButton>
@@ -672,7 +689,7 @@ const FeedCardComponent = ({
         ) : null}
 
         {/* 热区1：点击作者头像/姓名 -> 用户页 */}
-        {textOnly || item.hideAuthor || actor ? null : (
+        {textOnly || item.hideAuthor || namesWriterInExcerpt ? null : (
           <BouncyButton
             disabled={!authorId}
             onPress={openAuthor}

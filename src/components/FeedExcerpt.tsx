@@ -49,6 +49,15 @@ function parsePinContent(contentArray: readonly ZhihuContentSegment[]): {
   return { text: textBlocks.join(' ').trim(), links };
 }
 
+/** Whether the excerpt has words, not just pictures or link cards. */
+export function hasFeedExcerptText(
+  html?: React.ReactNode,
+  contentArray?: readonly ZhihuContentSegment[],
+): boolean {
+  if (contentArray) return Boolean(parsePinContent(contentArray).text);
+  return Boolean(typeof html === 'string' ? stripFeedExcerptTags(html) : html);
+}
+
 function isString(v: unknown): v is string {
   return typeof v === 'string';
 }
