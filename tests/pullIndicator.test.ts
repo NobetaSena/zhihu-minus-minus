@@ -21,7 +21,7 @@ test('the arc grows with the finger up to the loading length', () => {
 test('letting go past the threshold changes neither the arc nor the angle', () => {
   const held = getPullIndicatorState(100, 76, false, 0);
   expect(getPullIndicatorState(100, 76, true, 0)).toEqual(held);
-  // The list settles above the threshold distance while it refreshes.
+  // The list settles short of the threshold.
   const settled = getPullIndicatorState(68, 76, true, 0);
   expect(settled.arc).toBe(held.arc);
   expect(settled.rotation).toBe(held.rotation);

@@ -1,6 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useEvent, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  useEvent,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   PULL_HAPTIC_TICK_POSITIONS,
   type PullRefreshNativeEvent,
@@ -13,6 +17,9 @@ import type { PullToRefreshProps } from './PullToRefresh.types';
 const PULL_THRESHOLD = 76;
 const MAX_PULL_DISTANCE = 128;
 const REFRESH_HOLD_DISTANCE = 68;
+// Same as holdDuration and resetDuration in PullRefreshView.swift.
+const HOLD_DURATION = 160;
+const RESET_DURATION = 220;
 
 const AnimatedPullRefreshNativeView = Animated.createAnimatedComponent(
   PullRefreshNativeView,
@@ -32,15 +39,32 @@ export function PullToRefresh({
     (state) => state.enableHapticFeedback,
   );
   const pullDistance = useSharedValue(0);
+  const armed = useSharedValue(false);
 
   const pullHandler = useEvent<PullRefreshNativeEvent>(
     (event) => {
       'worklet';
       if (!event.eventName.endsWith('onPull')) return;
-      pullDistance.value = event.offset;
+      if (event.dragging) {
+        armed.value = event.offset >= PULL_THRESHOLD;
+        pullDistance.value = event.offset;
+        return;
+      }
+      // The view reports only where the list will end up, then glides there.
+      pullDistance.value = withTiming(event.offset, {
+        duration: event.offset === 0 ? RESET_DURATION : HOLD_DURATION,
+      });
     },
     ['onPull'],
   );
+
+  // A list that mounts while refreshing can miss the only event.
+  useEffect(() => {
+    if (!refreshing) return;
+    pullDistance.value = withTiming(REFRESH_HOLD_DISTANCE, {
+      duration: HOLD_DURATION,
+    });
+  }, [pullDistance, refreshing]);
 
   const handleRefreshTriggered = useCallback(() => {
     void onRefresh();
@@ -51,6 +75,7 @@ export function PullToRefresh({
       <PullIndicator
         distance={pullDistance}
         threshold={PULL_THRESHOLD}
+        armed={armed}
         refreshing={refreshing}
         top={indicatorTop}
         color={indicatorColor}

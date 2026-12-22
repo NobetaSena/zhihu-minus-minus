@@ -31,11 +31,13 @@ export function PullToRefresh({
     (state) => state.enableHapticFeedback,
   );
   const pullDistance = useSharedValue(0);
+  const armed = useSharedValue(false);
 
   const pullHandler = useEvent<PullRefreshNativeEvent>(
     (event) => {
       'worklet';
       if (!event.eventName.endsWith('onPull')) return;
+      if (event.dragging) armed.value = event.offset >= PULL_THRESHOLD;
       pullDistance.value = event.offset;
     },
     ['onPull'],
@@ -50,6 +52,7 @@ export function PullToRefresh({
       <PullIndicator
         distance={pullDistance}
         threshold={PULL_THRESHOLD}
+        armed={armed}
         refreshing={refreshing}
         top={indicatorTop}
         color={indicatorColor}

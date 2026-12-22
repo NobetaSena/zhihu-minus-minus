@@ -19,17 +19,19 @@ export interface PullIndicatorState {
 /**
  * The ring for a list pulled down by `distance`. Letting go past `threshold`
  * starts the refresh with the arc and the angle it already has, so nothing
- * jumps; `spin` then keeps turning it.
+ * jumps; `spin` then keeps turning it. `held` covers all of that, from the
+ * moment the finger passes the threshold: the list settles short of it, before
+ * the refresh is known to have started.
  */
 export function getPullIndicatorState(
   distance: number,
   threshold: number,
-  refreshing: boolean,
+  held: boolean,
   spin: number,
 ): PullIndicatorState {
   'worklet';
   const pulled = Math.min(1, Math.max(0, distance / threshold));
-  const progress = refreshing ? 1 : pulled;
+  const progress = held ? 1 : pulled;
   return {
     arc: PULL_ARC * progress,
     // Hidden until the gap is tall enough to hold the ring.

@@ -26,6 +26,8 @@ interface PullIndicatorProps {
   /** How far the list has moved down, in points. */
   distance: SharedValue<number>;
   threshold: number;
+  /** Whether the last drag went far enough to refresh. */
+  armed: SharedValue<boolean>;
   refreshing: boolean;
   /** Top edge of the list at rest. */
   top: number;
@@ -37,6 +39,7 @@ interface PullIndicatorProps {
 export function PullIndicator({
   distance,
   threshold,
+  armed,
   refreshing,
   top,
   color,
@@ -52,6 +55,8 @@ export function PullIndicator({
       cancelAnimation(spin);
       return;
     }
+    // A refresh can also start without a drag; it ends the same way.
+    armed.value = true;
     const from = spin.value % 360;
     spin.value = from;
     spin.value = withRepeat(
@@ -60,13 +65,13 @@ export function PullIndicator({
       false,
     );
     return () => cancelAnimation(spin);
-  }, [refreshing, refreshingValue, spin]);
+  }, [armed, refreshing, refreshingValue, spin]);
 
   const ringStyle = useAnimatedStyle(() => {
     const state = getPullIndicatorState(
       distance.value,
       threshold,
-      refreshingValue.value,
+      refreshingValue.value || armed.value,
       spin.value,
     );
     return {
@@ -82,7 +87,7 @@ export function PullIndicator({
     const { arc } = getPullIndicatorState(
       distance.value,
       threshold,
-      refreshingValue.value,
+      refreshingValue.value || armed.value,
       0,
     );
     return { strokeDashoffset: CIRCUMFERENCE * (1 - arc) };
