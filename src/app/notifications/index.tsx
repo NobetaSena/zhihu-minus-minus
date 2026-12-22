@@ -10,7 +10,7 @@ import {
   useNavigation,
   useRouter,
 } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { getNotifications, markAllNotificationsRead } from '@/api/zhihu';
 import { BouncyButton } from '@/components/BouncyButton';
@@ -55,6 +55,11 @@ export default function NotificationScreen() {
     mutationFn: markAllNotificationsRead,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['me'] });
+      // What is cached still says unread; ask again on the next visit.
+      queryClient.invalidateQueries({
+        queryKey: ['notifications'],
+        refetchType: 'none',
+      });
     },
   });
 
@@ -79,13 +84,21 @@ export default function NotificationScreen() {
     },
   });
 
-  // Marking everything as read before the list arrives would lose which are new.
-  const [listLoaded, setListLoaded] = useState(false);
-  if (data && !listLoaded) setListLoaded(true);
+  // Later pages and other tabs say what is new only while it is still unread,
+  // so everything is marked on the way out, and only if a list was shown.
+  const listShown = useRef(false);
+  useEffect(() => {
+    if (data) listShown.current = true;
+  }, [data]);
   useFocusEffect(
-    useCallback(() => {
-      if (listLoaded) markReadMutation.mutate();
-    }, [listLoaded, markReadMutation.mutate]),
+    useCallback(
+      () => () => {
+        if (!listShown.current) return;
+        listShown.current = false;
+        markReadMutation.mutate();
+      },
+      [markReadMutation.mutate],
+    ),
   );
 
   const { refresh: handleRefresh, refreshing } = useRefreshAction(() => {

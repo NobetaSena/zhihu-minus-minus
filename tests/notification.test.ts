@@ -94,7 +94,8 @@ test.each([
   [['甲', '乙', '丙'], 3, '甲、乙 等 3 人'],
   // The server lists at most five people but counts all of them.
   [['甲', '乙', '丙', '丁', '戊'], 36, '甲、乙 等 36 人'],
-  [['甲'], 4, '甲 等 4 人'],
+  // One person who did it four times, not four people.
+  [['甲'], 4, '甲'],
   [['甲', '乙', '丙'], undefined, '甲、乙 等 3 人'],
 ])('names who caused a merged notification: %j of %s', (names, count, text) => {
   expect(

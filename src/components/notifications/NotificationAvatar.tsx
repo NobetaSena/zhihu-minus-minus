@@ -35,12 +35,20 @@ function useActorAvatar(actor: ZhihuNotificationActor | undefined) {
   const token = actor?.url_token;
   const { data } = useQuery({
     queryKey: ['member-avatar', token],
-    queryFn: async () =>
-      (await getMember(token as string, 'avatar_url')).avatar_url || null,
+    queryFn: async ({ signal }) => {
+      const member = await getMember(token as string, 'avatar_url', {
+        signal,
+        // A missing picture is no reason to open the verification page.
+        skipVerification: true,
+      });
+      return member.avatar_url || null;
+    },
     enabled: Boolean(token) && !actor?.avatar_url,
     staleTime: DAY,
     gcTime: DAY,
     retry: false,
+    // Rows come and go while scrolling; a failed one is not asked for again.
+    retryOnMount: false,
   });
   return actor?.avatar_url || data;
 }

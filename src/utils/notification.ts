@@ -59,6 +59,8 @@ export function getNotificationPath(
   return parseZhihuUrl(`/${type}/${target.id}`);
 }
 
+const MAX_LISTED_ACTORS = 5;
+
 /** The server merges people into one item: it lists a few and counts them all. */
 export function getNotificationNames(
   item: ZhihuNotificationItem,
@@ -66,7 +68,11 @@ export function getNotificationNames(
   const actors = getNotificationActors(item);
   const names = actors.flatMap((actor) => (actor.name ? [actor.name] : []));
   if (names.length === 0) return null;
-  const total = Math.max(item.merge_count ?? 0, actors.length);
+  // A shorter list already names everyone, so a larger count is not people.
+  const total =
+    actors.length < MAX_LISTED_ACTORS
+      ? actors.length
+      : Math.max(item.merge_count ?? 0, actors.length);
   const shown = names.slice(0, 2);
   const text = shown.join('、');
   return total > shown.length ? `${text} 等 ${total} 人` : text;

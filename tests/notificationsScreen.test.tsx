@@ -62,7 +62,10 @@ const vote: ZhihuNotificationItem = {
   merge_count: 36,
   content: {
     verb: '赞同了你的回答',
-    actors: ['甲', '乙', '丙'].map((name) => ({ name, url_token: name })),
+    actors: ['甲', '乙', '丙', '丁', '戊'].map((name) => ({
+      name,
+      url_token: name,
+    })),
     target: {
       text: '合成问题',
       link: 'https://www.zhihu.com/question/42/answer/84',
@@ -120,7 +123,7 @@ beforeEach(() => {
   } as ZhihuNotificationResponse);
 });
 
-test('everything stays unread until the list that shows it has loaded', async () => {
+test('everything is marked as read on leaving, and only after a list was shown', async () => {
   let deliver: (value: ZhihuNotificationResponse) => void = () => {};
   jest.mocked(getNotifications).mockReturnValue(
     new Promise((resolve) => {
@@ -135,10 +138,12 @@ test('everything stays unread until the list that shows it has loaded', async ()
       paging: { is_end: true },
     } as ZhihuNotificationResponse),
   );
+  expect(await host.findAllByLabelText('未读')).toHaveLength(1);
+  expect(markAllNotificationsRead).not.toHaveBeenCalled();
+  await host.unmount();
   await waitFor(() =>
     expect(markAllNotificationsRead).toHaveBeenCalledTimes(1),
   );
-  expect(host.getAllByLabelText('未读')).toHaveLength(1);
 });
 
 test('a merged item names two people and counts all of them', async () => {
