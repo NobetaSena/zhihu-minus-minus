@@ -35,7 +35,8 @@ export function ThemedSwitch({
     progress.value = withTiming(checked ? 1 : 0, { duration: 180 });
   }, [checked, progress]);
 
-  const trackOff = colors.textTertiary;
+  // 关闭时淡一些，不要比打开的更显眼。
+  const trackOff = `${colors.textTertiary}73`;
   const trackOn = colors.primary;
   const thumbOn = colors.onPrimary;
   const trackStyle = useAnimatedStyle(() => ({
