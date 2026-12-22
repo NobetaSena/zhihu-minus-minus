@@ -1,6 +1,10 @@
 import type React from 'react';
 import { ActionSheet } from '@/components/overlays/ActionSheet';
-import { copyImageUrl, saveImageToGallery } from '@/utils/saveImage';
+import {
+  copyImageUrl,
+  saveImageToGallery,
+  shareImage,
+} from '@/utils/saveImage';
 
 export interface ImageActionBottomSheetProps {
   visible: boolean;
@@ -30,6 +34,12 @@ export const ImageActionBottomSheet: React.FC<ImageActionBottomSheetProps> = ({
       title="图片操作"
       subtitle={getImageSourceLabel(imageUrl)}
       options={[
+        {
+          key: 'share',
+          label: '分享图片',
+          icon: 'share-outline',
+          onPress: () => shareImage(imageUrl),
+        },
         {
           key: 'save',
           label: '保存到系统相册',
