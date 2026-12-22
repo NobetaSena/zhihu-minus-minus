@@ -6,6 +6,7 @@ import { BouncyButton } from '@/components/BouncyButton';
 import { ImagePreviewModal } from '@/components/ImagePreviewModal';
 import { parseCommentContent } from '@/utils/commentContent';
 import { getCachedImageSource } from '@/utils/imageSource';
+import { getCommentOriginalImageUrl } from '@/utils/zhihuContent';
 import { Text, useThemeColor, View } from './Themed';
 
 interface CommentContentProps {
@@ -123,6 +124,7 @@ export const CommentContent = React.memo(function CommentContent({
         <ImagePreviewModal
           visible
           imageUrls={gallery.urls}
+          originalUrls={gallery.urls.map(getCommentOriginalImageUrl)}
           initialIndex={gallery.initialIndex}
           onClose={() => setGallery(null)}
         />
