@@ -209,11 +209,12 @@ function AnswerDetailScreen() {
   const currentPage = Math.max(0, answerIds.indexOf(selectedId));
   const currentId = answerIds[currentPage];
   const headerState = useAnswerHeaderState(pagerKey, currentId);
-  const { data: currentAnswer } = useAnswerDetailQuery(currentId, {
-    questionId:
-      questionIdsByAnswer.get(currentId) ||
-      (isQuestionSource || currentId === initialId ? questionId : undefined),
-  });
+  const { data: currentAnswer, isError: currentAnswerFailed } =
+    useAnswerDetailQuery(currentId, {
+      questionId:
+        questionIdsByAnswer.get(currentId) ||
+        (isQuestionSource || currentId === initialId ? questionId : undefined),
+    });
   const headerQuestionId =
     currentAnswer?.question?.id ||
     questionIdsByAnswer.get(currentId) ||
@@ -351,7 +352,9 @@ function AnswerDetailScreen() {
     <View className="flex-1">
       <DetailNavigationHeader
         screenTitle="回答"
-        title={headerTitle || '加载中...'}
+        title={
+          headerTitle || (currentAnswerFailed ? '标题加载失败' : '加载中...')
+        }
         collapsed={headerState.collapsed}
         progress={headerState.headerProgress}
         floatingActions

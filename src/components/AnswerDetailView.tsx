@@ -617,7 +617,9 @@ export const AnswerDetailView = ({
                         fontWeight: '700',
                       }}
                     >
-                      {answer?.question?.title || initialTitle || '加载中...'}
+                      {answer?.question?.title ||
+                        initialTitle ||
+                        (isError ? '标题加载失败' : '加载中...')}
                     </Text>
                   </View>
                 </TitleTransitionTarget>

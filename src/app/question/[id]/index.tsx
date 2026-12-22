@@ -541,7 +541,9 @@ export default function QuestionDetail() {
                   fontWeight: '700',
                 }}
               >
-                {question?.title || initialTitle || '加载中...'}
+                {question?.title ||
+                  initialTitle ||
+                  (questionError ? '标题加载失败' : '加载中...')}
               </Text>
             </View>
           </TitleTransitionTarget>
