@@ -320,6 +320,9 @@ export default function AppearanceSettings() {
 
         {/* 1. 字体风格 */}
         <Section title="字体与排版" colorScheme={colorScheme}>
+          <Text style={styles.typePreview}>
+            这是正文的样子。调整字体大小和行高比例，直到读几段长文也不觉得累。
+          </Text>
           <SettingItem
             label="字体大小"
             icon="text-outline"
@@ -1039,6 +1042,8 @@ function ColorPickerSection({
 // ================= Styles =================
 
 const styles = StyleSheet.create({
+  // The body text's own size and line height, before the two scales.
+  typePreview: { fontSize: 17, lineHeight: 25.5, padding: 16 },
   performanceHint: { paddingHorizontal: 16, paddingVertical: 12, fontSize: 13 },
   container: { flex: 1 },
   routeRow: {
