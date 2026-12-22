@@ -192,6 +192,7 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: {
       View: jest.requireActual('react-native').View,
+      Text: jest.requireActual('react-native').Text,
       createAnimatedComponent: (component: unknown) => component,
     },
     useSharedValue: (value: unknown) => react.useRef({ value }).current,
@@ -205,6 +206,8 @@ jest.mock('react-native-reanimated', () => {
     },
     useEvent: (callback: unknown) => callback,
     interpolate: () => 0,
+    interpolateColor: (value: number, _from: number[], colors: string[]) =>
+      colors[value < 0.5 ? 0 : 1],
     runOnJS: (callback: unknown) => callback,
   };
 });
