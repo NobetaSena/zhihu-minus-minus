@@ -97,6 +97,8 @@ function SessionRelationshipNotice({
   }, [interactive]);
 
   if (!validContentId) return null;
+  // Nobody has agreed yet, so there is nothing worth a line.
+  if (voteCount === 0 && !relationship?.text) return null;
 
   return (
     <View style={styles.container}>

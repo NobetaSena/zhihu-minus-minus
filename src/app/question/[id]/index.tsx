@@ -72,6 +72,7 @@ import { getAuthSessionVersion, useAuthStore } from '@/store/useAuthStore';
 import { useCollectionStore } from '@/store/useCollectionStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { seedAnswerPreviewEntry } from '@/utils/answerPreviewEntry';
+import { singleLine } from '@/utils/contentActions';
 import { seedAnswerDetailFromList } from '@/utils/contentCache';
 import { getTargetFilterSignals } from '@/utils/contentFilterSignals';
 import { type FilteredListItem, isCollapsedGroup } from '@/utils/feedFilter';
@@ -217,7 +218,7 @@ const QuestionAnswerCard = React.memo(function QuestionAnswerCard({
                 className="text-xs mt-0.5"
                 numberOfLines={1}
               >
-                {item.author.headline}
+                {singleLine(item.author.headline)}
               </Text>
             ) : null}
           </View>
