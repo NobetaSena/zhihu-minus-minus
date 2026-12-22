@@ -132,9 +132,13 @@ export const DownvoteButton = ({
     <BouncyButton
       accessibilityRole="button"
       accessibilityLabel={isDownvoted ? '取消反对' : '反对'}
-      accessibilityState={{ busy: loading, selected: isDownvoted }}
+      accessibilityState={{
+        busy: loading,
+        selected: isDownvoted,
+        disabled: loading,
+      }}
+      // 等待时只标为不可用，不真的禁用：禁用后第二下会落到外层卡片，把详情打开。
       onPress={handlePress}
-      disabled={loading}
       className={
         variant === 'default'
           ? 'w-9 h-9 rounded-lg justify-center items-center '

@@ -233,8 +233,8 @@ export const LikeButton = ({
         selected: isUpvoted,
         disabled: loading,
       }}
+      // 等待时只标为不可用，不真的禁用：禁用后第二下会落到外层卡片，把详情打开。
       onPress={handlePress}
-      disabled={voteAction ? undefined : loading}
       className={
         variant === 'default'
           ? 'flex-row items-center px-2 py-1.5 rounded-md'
