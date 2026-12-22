@@ -22,6 +22,12 @@ const mockVideoTypes = new Map<string, string | undefined>();
 const mockDefaultCollected = new Map<string, boolean | undefined>();
 let mockMe: { id: string } | null = { id: 'synthetic-me' };
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
+jest.mock('../src/components/ThemedLoadingIndicator', () => ({
+  ThemedLoadingIndicator: 'ThemedLoadingIndicator',
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+}));
 jest.mock('../src/utils/contentCache', () => ({
   updateContentInteractionCaches: jest.fn(),
 }));

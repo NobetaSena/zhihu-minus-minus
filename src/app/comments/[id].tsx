@@ -33,6 +33,7 @@ import {
   CommentQuoteCard,
   canDeleteCommentItem,
 } from '@/components/CommentSectionParts';
+import { ListFooter } from '@/components/ListFooter';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { useIsLiquidGlassActive } from '@/components/surfaces/FloatingSurface';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -303,22 +304,20 @@ export default function CommentScreen() {
           onEndReachedThreshold={0.3}
           keyboardDismissMode="on-drag"
           contentContainerStyle={{
-            paddingBottom: inputBarHeight + 20,
+            paddingBottom: inputBarHeight,
             paddingTop: 8,
           }}
           ListHeaderComponent={text ? <CommentQuoteCard text={text} /> : null}
           ListFooterComponent={
-            isFetchingNextPage ? (
-              <View className="py-4 items-center bg-transparent">
-                <ActivityIndicator size="small" color={tintColor} />
-              </View>
-            ) : isFetchNextPageError ? (
-              <QueryErrorView
-                compact
-                message="更多评论加载失败"
-                onRetry={() => void fetchNextPage()}
-              />
-            ) : null
+            <ListFooter
+              count={comments.length}
+              loading={isFetchingNextPage}
+              hasMore={hasNextPage}
+              failed={isFetchNextPageError}
+              failedText="更多评论加载失败"
+              onRetry={() => void fetchNextPage()}
+              inset={false}
+            />
           }
           ListEmptyComponent={
             isLoading ? (

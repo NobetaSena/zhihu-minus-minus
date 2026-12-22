@@ -15,6 +15,7 @@ import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { getNotifications, markAllNotificationsRead } from '@/api/zhihu';
 import { ActionIcon, type ActionIconName } from '@/components/ActionIcon';
 import { BouncyButton } from '@/components/BouncyButton';
+import { ListFooter } from '@/components/ListFooter';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { StableAvatar } from '@/components/StableAvatar';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -286,7 +287,6 @@ export default function NotificationScreen() {
         }}
         onRefresh={handleRefresh}
         refreshing={refreshing}
-        contentContainerStyle={{ paddingBottom: 20 }}
         ListEmptyComponent={() => (
           <View className="flex-1 px-6 py-20 items-center">
             {isLoading ? (
@@ -302,16 +302,15 @@ export default function NotificationScreen() {
             )}
           </View>
         )}
-        ListFooterComponent={() =>
-          isFetchingNextPage ? (
-            <ActivityIndicator style={{ margin: 20 }} color={primaryColor} />
-          ) : isFetchNextPageError ? (
-            <QueryErrorView
-              compact
-              message="更多通知加载失败"
-              onRetry={() => void fetchNextPage()}
-            />
-          ) : null
+        ListFooterComponent={
+          <ListFooter
+            count={notifications.length}
+            loading={isFetchingNextPage}
+            hasMore={hasNextPage}
+            failed={isFetchNextPageError}
+            failedText="更多通知加载失败"
+            onRetry={() => void fetchNextPage()}
+          />
         }
       />
     </View>

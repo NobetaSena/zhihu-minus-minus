@@ -9,6 +9,7 @@ import type { FeedItem } from '@/api/zhihu/feed';
 import { BouncyButton } from '@/components/BouncyButton';
 import { CollapsedContentRow } from '@/components/CollapsedContentRow';
 import { FeedCard } from '@/components/FeedCard';
+import { ListFooter } from '@/components/ListFooter';
 import { BottomSheet } from '@/components/overlays/BottomSheet';
 import { SheetScrollView } from '@/components/overlays/SheetScrollView';
 import { QueryErrorView } from '@/components/QueryErrorView';
@@ -714,7 +715,7 @@ export function SearchContent({
             estimatedItemSize: searchType === 'people' ? 80 : 150,
             contentContainerStyle: {
               paddingTop: 4,
-              paddingBottom: insets.bottom + 18,
+              paddingBottom: 0,
             },
             onEndReached: () =>
               hasNextPage &&
@@ -722,15 +723,16 @@ export function SearchContent({
               !isFetchNextPageError &&
               fetchNextPage({ cancelRefetch: false }),
             onEndReachedThreshold: 0.5,
-            ListFooterComponent: isFetchingNextPage ? (
-              <ActivityIndicator style={{ padding: 20 }} color={tintColor} />
-            ) : isFetchNextPageError ? (
-              <QueryErrorView
-                compact
-                message="更多搜索结果加载失败"
+            ListFooterComponent: (
+              <ListFooter
+                count={displayedResults.length}
+                loading={isFetchingNextPage}
+                hasMore={hasNextPage}
+                failed={isFetchNextPageError}
+                failedText="更多搜索结果加载失败"
                 onRetry={() => void fetchNextPage({ cancelRefetch: false })}
               />
-            ) : null,
+            ),
             ListEmptyComponent: isError ? (
               <QueryErrorView
                 message="搜索失败"

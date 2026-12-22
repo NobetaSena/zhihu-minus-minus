@@ -33,6 +33,7 @@ import {
 import { CommentContent } from '@/components/CommentContent';
 import { CommentIdentityBadges } from '@/components/CommentIdentityBadges';
 import { LikeButton } from '@/components/LikeButton';
+import { ListFooter } from '@/components/ListFooter';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { StableAvatar } from '@/components/StableAvatar';
 import {
@@ -496,7 +497,7 @@ export default function ReplyDetailScreen() {
           ListHeaderComponent={renderHeader}
           {...({ estimatedItemSize: 100 } as object)}
           contentContainerStyle={{
-            paddingBottom: inputBarHeight + 20,
+            paddingBottom: inputBarHeight,
           }}
           onRefresh={() => void refresh()}
           refreshing={refreshing}
@@ -509,17 +510,15 @@ export default function ReplyDetailScreen() {
           onEndReachedThreshold={0.3}
           keyboardDismissMode="on-drag"
           ListFooterComponent={
-            isFetchingNextPage ? (
-              <View className="py-4 items-center bg-transparent">
-                <ActivityIndicator size="small" color={tintColor} />
-              </View>
-            ) : isFetchNextPageError ? (
-              <QueryErrorView
-                compact
-                message="更多回复加载失败"
-                onRetry={() => void fetchNextPage()}
-              />
-            ) : null
+            <ListFooter
+              count={replies.length}
+              loading={isFetchingNextPage}
+              hasMore={hasNextPage}
+              failed={isFetchNextPageError}
+              failedText="更多回复加载失败"
+              onRetry={() => void fetchNextPage()}
+              inset={false}
+            />
           }
           ListEmptyComponent={
             isLoading ? (

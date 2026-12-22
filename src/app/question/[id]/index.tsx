@@ -44,6 +44,7 @@ import {
 import { FeedExcerpt } from '@/components/FeedExcerpt';
 import { FollowButton } from '@/components/FollowButton';
 import { LikeButton } from '@/components/LikeButton';
+import { ListFooter } from '@/components/ListFooter';
 import { MoreActionsButton } from '@/components/MoreActionsButton';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import {
@@ -379,6 +380,7 @@ export default function QuestionDetail() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     refetch,
     isRefetching,
     isPending: answersPending,
@@ -920,7 +922,10 @@ export default function QuestionDetail() {
             isCollapsedGroup(item) ? 'collapsed' : 'answer'
           }
           onEndReached={() =>
-            hasNextPage && !isFetchingNextPage && fetchNextPage()
+            hasNextPage &&
+            !isFetchingNextPage &&
+            !isFetchNextPageError &&
+            fetchNextPage()
           }
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
@@ -940,17 +945,16 @@ export default function QuestionDetail() {
               </Text>
             )
           }
-          ListFooterComponent={() =>
-            isFetchingNextPage ? (
-              <ActivityIndicator
-                style={{ marginVertical: 20 }}
-                color={primaryColor}
-              />
-            ) : answers?.length > 0 && !hasNextPage ? (
-              <Text type="secondary" className="text-center my-5">
-                — 没有更多回答了 —
-              </Text>
-            ) : null
+          ListFooterComponent={
+            <ListFooter
+              count={displayedAnswers.length}
+              endTextFrom={3}
+              loading={isFetchingNextPage}
+              hasMore={hasNextPage}
+              failed={isFetchNextPageError}
+              failedText="更多回答加载失败"
+              onRetry={() => void fetchNextPage()}
+            />
           }
           refreshControl={
             <RefreshControl

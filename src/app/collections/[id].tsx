@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import { getCollection, getCollectionDetail } from '@/api/zhihu';
 import { CreationCard } from '@/components/CreationCard';
+import { ListFooter } from '@/components/ListFooter';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -42,6 +43,7 @@ export default function CollectionDetailScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isFetching,
     refetch,
     isError: contentsError,
@@ -124,7 +126,8 @@ export default function CollectionDetailScreen() {
         }}
         {...({ estimatedItemSize: 150 } as object)}
         onEndReached={() => {
-          if (hasNextPage && !isFetching) void fetchNextPage();
+          if (hasNextPage && !isFetching && !isFetchNextPageError)
+            void fetchNextPage();
         }}
         onRefresh={() => void refresh()}
         refreshing={refreshing}
@@ -143,10 +146,14 @@ export default function CollectionDetailScreen() {
             )}
           </View>
         )}
-        ListFooterComponent={() =>
-          isFetchingNextPage ? (
-            <ActivityIndicator style={{ margin: 20 }} color={primaryColor} />
-          ) : null
+        ListFooterComponent={
+          <ListFooter
+            count={contents.length}
+            loading={isFetchingNextPage}
+            hasMore={hasNextPage}
+            failed={isFetchNextPageError}
+            onRetry={() => void fetchNextPage()}
+          />
         }
       />
     </View>

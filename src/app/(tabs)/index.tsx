@@ -67,6 +67,7 @@ import {
   ScrollableNavigationRow,
 } from '@/components/home/ScrollableNavigationRow';
 import { useHomeTabPress } from '@/components/home/useHomeTabPress';
+import { ListFooter } from '@/components/ListFooter';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { RecentMoments } from '@/components/RecentMoments';
@@ -924,6 +925,7 @@ const FeedList = React.forwardRef<
       recommendRequestIncludeAdInterval,
       recommendRequestAdInterval,
     } = useSettingsStore();
+    const insets = useSafeAreaInsets();
     const tintColor = useThemeColor({}, 'primary');
     const backgroundColor = useThemeColor({}, 'background');
     const indicatorTrackColor = useThemeColor({}, 'border');
@@ -1366,7 +1368,12 @@ const FeedList = React.forwardRef<
           scrollEventThrottle={16}
           contentContainerStyle={{
             paddingTop: contentTop,
-            paddingBottom: 120,
+            // The tab bar has slid away by the time a long list ends.
+            paddingBottom:
+              Platform.OS === 'android' &&
+              flattenedData.length > MIN_RENDERABLE_ITEMS
+                ? insets.bottom
+                : 120,
           }}
           renderItem={({ item }: { item: FeedListItem }) => {
             if (isCollapsedGroup(item)) {
@@ -1400,31 +1407,16 @@ const FeedList = React.forwardRef<
             ) : null
           }
           ListFooterComponent={
-            isFetchNextPageError ? (
-              <QueryErrorView
-                compact
-                message="更多内容加载失败"
-                error={feedError}
-                onRetry={() => {
-                  cancelPendingIntent();
-                  void fetchNextPage();
-                }}
-              />
-            ) : isFetchingNextPage || isPendingIntent ? (
-              <View style={styles.footerContainer}>
-                <ThemedLoadingIndicator
-                  size={22}
-                  color={tintColor}
-                  trackColor={indicatorTrackColor}
-                />
-              </View>
-            ) : (filterEnabled || localDedupEnabled) &&
-              !isError &&
-              !isRefreshing &&
-              !isRefetching &&
-              !isLoading &&
-              flattenedData.length <= MIN_RENDERABLE_ITEMS &&
-              (!hasNextPage || autoFetchExhausted) ? (
+            !isFetchNextPageError &&
+            !isFetchingNextPage &&
+            !isPendingIntent &&
+            (filterEnabled || localDedupEnabled) &&
+            !isError &&
+            !isRefreshing &&
+            !isRefetching &&
+            !isLoading &&
+            flattenedData.length <= MIN_RENDERABLE_ITEMS &&
+            (!hasNextPage || autoFetchExhausted) ? (
               hasNextPage ? (
                 <BouncyButton
                   onPress={() => {
@@ -1443,31 +1435,20 @@ const FeedList = React.forwardRef<
                   过滤后内容偏少，已无更多可加载
                 </Text>
               )
-            ) : isError ||
-              (isLoading && flattenedData.length === 0) ||
-              (flattenedData.length === 0 &&
-                !(filterEnabled || localDedupEnabled)) ? null : !hasNextPage ? (
-              <View style={styles.footerContainer}>
-                <Text type="secondary" style={styles.footerText}>
-                  暂时没有更多内容
-                </Text>
-              </View>
-            ) : needsScroll ? (
-              <View style={styles.footerContainer}>
-                <Text type="secondary" style={styles.footerText}>
-                  继续上滑加载
-                </Text>
-              </View>
             ) : (
-              <View style={styles.footerContainer}>
-                <ThemedLoadingIndicator
-                  // Usually off screen: spinning here would redraw the page nonstop.
-                  animating={false}
-                  size={22}
-                  color={tintColor}
-                  trackColor={indicatorTrackColor}
-                />
-              </View>
+              <ListFooter
+                count={flattenedData.length}
+                loading={isFetchingNextPage || isPendingIntent}
+                hasMore={hasNextPage}
+                failed={isFetchNextPageError}
+                error={feedError}
+                onRetry={() => {
+                  cancelPendingIntent();
+                  void fetchNextPage();
+                }}
+                hint={needsScroll ? '继续上滑加载' : undefined}
+                inset={false}
+              />
             )
           }
           ListEmptyComponent={
@@ -1655,19 +1636,5 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     left: 10,
-  },
-  footerContainer: {
-    height: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footerText: {
-    marginLeft: 8,
-    fontSize: 13,
-  },
-  footerActionText: {
-    fontSize: 13,
-    fontWeight: '500',
   },
 });

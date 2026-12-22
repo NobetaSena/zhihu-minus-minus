@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert } from 'react-native';
 import { hasAuthenticationCookie } from '@/api/client';
 import { getReadHistory, type ReadHistoryDataItem } from '@/api/zhihu';
 import { BouncyButton } from '@/components/BouncyButton';
+import { ListFooter } from '@/components/ListFooter';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -48,6 +49,7 @@ export default function HistoryScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isFetching,
     refetch,
     isError,
@@ -249,19 +251,26 @@ export default function HistoryScreen() {
         renderItem={renderItem}
         keyExtractor={getReadHistoryKey}
         extraData={{ selecting, selectedIds, isDeleting }}
-        contentContainerStyle={{ paddingBottom: selecting ? 100 : 24 }}
+        contentContainerStyle={{ paddingBottom: selecting ? 100 : 0 }}
         onEndReached={() => {
-          if (hasNextPage && !isFetching && !isDeleting) void fetchNextPage();
+          if (
+            hasNextPage &&
+            !isFetching &&
+            !isDeleting &&
+            !isFetchNextPageError
+          )
+            void fetchNextPage();
         }}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={() =>
-          isFetchingNextPage ? (
-            <ActivityIndicator style={{ margin: 20 }} color={primaryColor} />
-          ) : historyItems.length > 0 && !hasNextPage ? (
-            <Text type="secondary" className="text-center p-5 text-xs">
-              — 已经到底了喵 —
-            </Text>
-          ) : null
+        ListFooterComponent={
+          <ListFooter
+            count={historyItems.length}
+            loading={isFetchingNextPage}
+            hasMore={hasNextPage}
+            failed={isFetchNextPageError}
+            onRetry={() => void fetchNextPage()}
+            inset={!selecting}
+          />
         }
         ListEmptyComponent={() => (
           <View className="p-[50px] items-center">

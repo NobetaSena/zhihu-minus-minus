@@ -18,6 +18,7 @@ import {
   type ZhihuMemberListItem,
 } from '@/api/zhihu';
 import { BouncyButton } from '@/components/BouncyButton';
+import { ListFooter } from '@/components/ListFooter';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { UserCard } from '@/components/UserCard';
@@ -150,6 +151,7 @@ export default function FollowingScreen() {
           isError: usersQuery.isError,
           error: usersQuery.error,
           isFetchingNextPage: usersQuery.isFetchingNextPage,
+          isFetchNextPageError: usersQuery.isFetchNextPageError,
           isFetching: usersQuery.isFetching,
           hasNextPage: usersQuery.hasNextPage,
           fetchNextPage: usersQuery.fetchNextPage,
@@ -164,6 +166,7 @@ export default function FollowingScreen() {
           isError: columnsQuery.isError,
           error: columnsQuery.error,
           isFetchingNextPage: columnsQuery.isFetchingNextPage,
+          isFetchNextPageError: columnsQuery.isFetchNextPageError,
           isFetching: columnsQuery.isFetching,
           hasNextPage: columnsQuery.hasNextPage,
           fetchNextPage: columnsQuery.fetchNextPage,
@@ -178,6 +181,7 @@ export default function FollowingScreen() {
           isError: topicsQuery.isError,
           error: topicsQuery.error,
           isFetchingNextPage: topicsQuery.isFetchingNextPage,
+          isFetchNextPageError: topicsQuery.isFetchNextPageError,
           isFetching: topicsQuery.isFetching,
           hasNextPage: topicsQuery.hasNextPage,
           fetchNextPage: topicsQuery.fetchNextPage,
@@ -192,6 +196,7 @@ export default function FollowingScreen() {
           isError: questionsQuery.isError,
           error: questionsQuery.error,
           isFetchingNextPage: questionsQuery.isFetchingNextPage,
+          isFetchNextPageError: questionsQuery.isFetchNextPageError,
           isFetching: questionsQuery.isFetching,
           hasNextPage: questionsQuery.hasNextPage,
           fetchNextPage: questionsQuery.fetchNextPage,
@@ -206,6 +211,7 @@ export default function FollowingScreen() {
           isError: favlistsQuery.isError,
           error: favlistsQuery.error,
           isFetchingNextPage: favlistsQuery.isFetchingNextPage,
+          isFetchNextPageError: favlistsQuery.isFetchNextPageError,
           isFetching: favlistsQuery.isFetching,
           hasNextPage: favlistsQuery.hasNextPage,
           fetchNextPage: favlistsQuery.fetchNextPage,
@@ -220,6 +226,7 @@ export default function FollowingScreen() {
           isError: false,
           error: null,
           isFetchingNextPage: false,
+          isFetchNextPageError: false,
           isFetching: false,
           hasNextPage: false,
           fetchNextPage: () => {},
@@ -453,7 +460,11 @@ export default function FollowingScreen() {
                 keyExtractor={(item) => getFollowingItemKey(item, tab.key)}
                 renderItem={({ item }) => renderItem({ item, tabKey: tab.key })}
                 onEndReached={() => {
-                  if (query.hasNextPage && !query.isFetching) {
+                  if (
+                    query.hasNextPage &&
+                    !query.isFetching &&
+                    !query.isFetchNextPageError
+                  ) {
                     void query.fetchNextPage();
                   }
                 }}
@@ -481,10 +492,14 @@ export default function FollowingScreen() {
                     )}
                   </View>
                 )}
-                ListFooterComponent={() =>
-                  query.isFetchingNextPage ? (
-                    <ActivityIndicator style={{ margin: 20 }} color={tint} />
-                  ) : null
+                ListFooterComponent={
+                  <ListFooter
+                    count={query.data.length}
+                    loading={query.isFetchingNextPage}
+                    hasMore={query.hasNextPage}
+                    failed={query.isFetchNextPageError}
+                    onRetry={() => void query.fetchNextPage()}
+                  />
                 }
               />
             </NativeView>

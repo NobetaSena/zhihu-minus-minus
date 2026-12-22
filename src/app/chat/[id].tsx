@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type ChatMessage, sendMessage } from '@/api/zhihu';
 import { BouncyButton } from '@/components/BouncyButton';
+import { ListFooter } from '@/components/ListFooter';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { StableAvatar } from '@/components/StableAvatar';
 import {
@@ -212,7 +213,12 @@ export default function ChatScreen() {
           contentContainerStyle={{ paddingVertical: 20 }}
           ListFooterComponent={() =>
             isFetchingNextPage ? (
-              <ActivityIndicator style={{ margin: 20 }} color={primaryColor} />
+              <ListFooter
+                count={messages.length}
+                loading
+                hasMore
+                inset={false}
+              />
             ) : isLoading ? (
               <ActivityIndicator
                 style={{ marginTop: '50%' }}
