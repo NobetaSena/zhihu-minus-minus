@@ -7,6 +7,9 @@ import {
 import { getAuthSessionVersion, useAuthStore } from '@/store/useAuthStore';
 import { beginNativeLoginFlow, finishNativeLoginFlow } from './authSession';
 
+/** 读系统 Cookie 最多等这么久；读不出来也要把网页留下的 Cookie 清掉。 */
+const READ_TIMEOUT_MS = 2000;
+
 let visit = 0;
 
 export function beginWebsiteVisit(): void {
@@ -25,7 +28,12 @@ export async function finishWebsiteVisit(): Promise<boolean> {
   const version = getAuthSessionVersion();
   const account = getCookieValue(useAuthStore.getState().cookies ?? '', 'z_c0');
   const antiCrawl = account
-    ? await readNativeAntiCrawlCookie(account)
+    ? await Promise.race([
+        readNativeAntiCrawlCookie(account),
+        new Promise<undefined>((resolve) => {
+          setTimeout(resolve, READ_TIMEOUT_MS);
+        }),
+      ])
     : undefined;
   // The page was opened again meanwhile and has its own visit to finish.
   if (current !== visit) return false;

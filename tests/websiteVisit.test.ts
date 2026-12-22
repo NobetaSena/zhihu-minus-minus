@@ -5,6 +5,7 @@ import {
 
 let mockCookies: string | null;
 let mockVersion: number;
+let mockStuck = false;
 let mockJar: Record<string, string>;
 const mockUpdate = jest.fn((cookies: string) => {
   mockCookies = cookies;
@@ -16,8 +17,10 @@ jest.mock('../src/api/client', () => ({
     cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1],
   mergeCookieHeader: (cookie: string, added: string[]) =>
     [cookie, ...added].join('; '),
-  readNativeAntiCrawlCookie: async (account: string) =>
-    mockJar.z_c0 === account ? mockJar.__zse_ck : undefined,
+  readNativeAntiCrawlCookie: async (account: string) => {
+    if (mockStuck) await new Promise(() => {});
+    return mockJar.z_c0 === account ? mockJar.__zse_ck : undefined;
+  },
 }));
 jest.mock('../src/store/useAuthStore', () => ({
   getAuthSessionVersion: () => mockVersion,
@@ -56,6 +59,21 @@ test('keeps nothing when the website is signed in to another account', async () 
   expect(await finishWebsiteVisit()).toBe(false);
   expect(mockUpdate).not.toHaveBeenCalled();
   expect(mockFinish).toHaveBeenCalledTimes(1);
+});
+
+test('resets the jar even when it cannot be read', async () => {
+  jest.useFakeTimers();
+  mockStuck = true;
+  beginWebsiteVisit();
+  const finished = finishWebsiteVisit();
+  await jest.advanceTimersByTimeAsync(1900);
+  expect(mockFinish).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(200);
+  expect(await finished).toBe(false);
+  expect(mockUpdate).not.toHaveBeenCalled();
+  expect(mockFinish).toHaveBeenCalledTimes(1);
+  mockStuck = false;
+  jest.useRealTimers();
 });
 
 test('keeps nothing when the app switched accounts meanwhile', async () => {
