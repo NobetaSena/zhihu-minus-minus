@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -28,6 +28,7 @@ export const DownvoteButton = ({
   type = 'answers',
   variant = 'default',
   onVoteChange,
+  onPendingChange,
 }: {
   id: string | number;
   count?: number | string;
@@ -35,6 +36,8 @@ export const DownvoteButton = ({
   type?: VoteContentType;
   variant?: 'default' | 'ghost' | 'minimal' | 'segmented';
   onVoteChange?: (voted: number, count?: number) => void;
+  /** 请求发出时给出预期结果，结束后给出 null。 */
+  onPendingChange?: (voted: number | null) => void;
 }) => {
   const [voted, setVoted] = useState(initialVoted);
   const identity = `${type}:${id}`;
@@ -59,12 +62,14 @@ export const DownvoteButton = ({
   }
 
   const isDownvoted = voted === -1;
+  // 等待期间先显示预期结果，失败后自动退回，同 LikeButton。
+  const shownDownvoted = loading ? !isDownvoted : isDownvoted;
   const themeForegroundColor =
     variant === 'default'
-      ? isDownvoted
+      ? shownDownvoted
         ? onPrimary
         : primaryColor
-      : isDownvoted
+      : shownDownvoted
         ? primaryColor
         : mutedColor;
   const foregroundColor = useContentActionBarColor(themeForegroundColor);
@@ -85,6 +90,7 @@ export const DownvoteButton = ({
     const nextVoted = isDownvoted ? 0 : -1;
 
     setPendingIdentity(identity);
+    onPendingChange?.(nextVoted);
     try {
       const voteType = nextVoted === -1 ? 'down' : 'neutral';
       const result = await voteContent(id, type, voteType);
@@ -114,6 +120,7 @@ export const DownvoteButton = ({
     } finally {
       pendingTargetsRef.current.delete(identity);
       setPendingIdentity((current) => (current === identity ? null : current));
+      if (currentIdentityRef.current === identity) onPendingChange?.(null);
     }
   };
 
@@ -135,7 +142,7 @@ export const DownvoteButton = ({
       }
       style={[
         variant === 'default' && {
-          backgroundColor: isDownvoted ? primaryColor : `${primaryColor}1a`,
+          backgroundColor: shownDownvoted ? primaryColor : `${primaryColor}1a`,
         },
         (variant === 'ghost' || variant === 'minimal') && {
           borderRadius: 99,
@@ -144,26 +151,22 @@ export const DownvoteButton = ({
         variant === 'segmented' && { height: '100%', borderRadius: 0 },
       ]}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={foregroundColor} />
-      ) : (
-        <Animated.View style={animatedStyle}>
-          <VoteTriangle
-            active={isDownvoted}
-            color={foregroundColor}
-            direction="down"
-            size={
-              variant === 'minimal'
-                ? 24
-                : variant === 'ghost'
-                  ? 16
-                  : variant === 'segmented'
-                    ? 15
-                    : 20
-            }
-          />
-        </Animated.View>
-      )}
+      <Animated.View style={animatedStyle}>
+        <VoteTriangle
+          active={shownDownvoted}
+          color={foregroundColor}
+          direction="down"
+          size={
+            variant === 'minimal'
+              ? 24
+              : variant === 'ghost'
+                ? 16
+                : variant === 'segmented'
+                  ? 15
+                  : 20
+          }
+        />
+      </Animated.View>
     </BouncyButton>
   );
 };

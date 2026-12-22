@@ -1,10 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { memo, type ReactNode, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  type ColorValue,
-  type GestureResponderEvent,
-} from 'react-native';
+import type { ColorValue, GestureResponderEvent } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -75,6 +71,7 @@ export const LikeButton = ({
   variant = 'default',
   allowCountShrink = false,
   onVoteChange,
+  onPendingChange,
   voteAction,
 }: {
   id: string | number;
@@ -84,6 +81,8 @@ export const LikeButton = ({
   variant?: 'default' | 'ghost' | 'minimal' | 'segmented';
   allowCountShrink?: boolean;
   onVoteChange?: (voted: number, count: number) => void;
+  /** 请求发出时给出预期结果，结束后给出 null。 */
+  onPendingChange?: (voted: number | null) => void;
   voteAction?: VoteAction;
 }) => {
   const [localVoted, setVoted] = useState(initialVoted);
@@ -124,12 +123,18 @@ export const LikeButton = ({
   }
 
   const isUpvoted = voted === 1;
+  // 等待期间先显示预期结果，动画才看得到；失败后等待状态清除，自动退回原样。
+  const shownUpvoted = loading ? !isUpvoted : isUpvoted;
+  const shownCount =
+    typeof count === 'number'
+      ? Math.max(0, count + Number(shownUpvoted) - Number(isUpvoted))
+      : count;
   const themeForegroundColor =
     variant === 'default'
-      ? isUpvoted
+      ? shownUpvoted
         ? onPrimary
         : primaryColor
-      : isUpvoted
+      : shownUpvoted
         ? primaryColor
         : mutedColor;
   const foregroundColor = useContentActionBarColor(themeForegroundColor);
@@ -151,6 +156,7 @@ export const LikeButton = ({
     const nextVoted = isUpvoted ? 0 : 1;
 
     setPendingIdentity(identity);
+    onPendingChange?.(nextVoted);
     try {
       const voteType =
         type === 'pins'
@@ -201,6 +207,7 @@ export const LikeButton = ({
     } finally {
       pendingTargetsRef.current.delete(identity);
       setPendingIdentity((current) => (current === identity ? null : current));
+      if (currentIdentityRef.current === identity) onPendingChange?.(null);
     }
   };
 
@@ -232,7 +239,7 @@ export const LikeButton = ({
       style={[
         allowCountShrink && { flexShrink: 1, minWidth: 0 },
         variant === 'default' && {
-          backgroundColor: isUpvoted ? primaryColor : borderColor,
+          backgroundColor: shownUpvoted ? primaryColor : borderColor,
         },
         (variant === 'ghost' || variant === 'minimal') && {
           borderRadius: 99,
@@ -241,44 +248,36 @@ export const LikeButton = ({
         variant === 'segmented' && { height: '100%', borderRadius: 0 },
       ]}
     >
-      {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={foregroundColor}
-          style={{ marginRight: 4 }}
-        />
-      ) : (
-        <VoteMark
-          active={isUpvoted}
-          color={foregroundColor}
-          scale={scale}
-          shrink={allowCountShrink}
-          size={VOTE_ICON_SIZE[variant]}
-        >
-          {variant === 'segmented' ? (
-            <Text
-              className="text-xs ml-1 font-semibold"
-              style={{
-                color: foregroundColor,
-                ...(allowCountShrink && { flexShrink: 1, minWidth: 0 }),
-              }}
-              numberOfLines={allowCountShrink ? 1 : undefined}
-              ellipsizeMode={allowCountShrink ? 'tail' : undefined}
-            >
-              {typeof count === 'number' ? count : count || 0}
-            </Text>
-          ) : variant === 'minimal' ? (
-            <Text
-              className="text-sm ml-0.5 font-bold"
-              style={{
-                color: foregroundColor,
-              }}
-            >
-              {count}
-            </Text>
-          ) : null}
-        </VoteMark>
-      )}
+      <VoteMark
+        active={shownUpvoted}
+        color={foregroundColor}
+        scale={scale}
+        shrink={allowCountShrink}
+        size={VOTE_ICON_SIZE[variant]}
+      >
+        {variant === 'segmented' ? (
+          <Text
+            className="text-xs ml-1 font-semibold"
+            style={{
+              color: foregroundColor,
+              ...(allowCountShrink && { flexShrink: 1, minWidth: 0 }),
+            }}
+            numberOfLines={allowCountShrink ? 1 : undefined}
+            ellipsizeMode={allowCountShrink ? 'tail' : undefined}
+          >
+            {typeof shownCount === 'number' ? shownCount : shownCount || 0}
+          </Text>
+        ) : variant === 'minimal' ? (
+          <Text
+            className="text-sm ml-0.5 font-bold"
+            style={{
+              color: foregroundColor,
+            }}
+          >
+            {shownCount}
+          </Text>
+        ) : null}
+      </VoteMark>
       {variant !== 'minimal' && variant !== 'segmented' && (
         <Text
           className={`ml-1 text-[13px] font-semibold ${variant === 'ghost' ? 'text-xs ml-0.5' : ''}`}
@@ -286,8 +285,8 @@ export const LikeButton = ({
             color: foregroundColor,
           }}
         >
-          {typeof count === 'number' && count > 0
-            ? count
+          {typeof shownCount === 'number' && shownCount > 0
+            ? shownCount
             : variant === 'default'
               ? '0 赞同'
               : '0'}

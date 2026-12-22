@@ -34,13 +34,20 @@ export function SegmentedVoteCapsule({
   const [currentVoted, setCurrentVoted] = useState(initialVoted);
   const [currentCount, setCurrentCount] = useState(initialCount);
 
+  const [pending, setPending] = useState<{ id: string; voted: number }>();
+  const shownVoted = pending?.id === String(id) ? pending.voted : currentVoted;
+  const handlePending = (nextVoted: number | null) =>
+    setPending(
+      nextVoted === null ? undefined : { id: String(id), voted: nextVoted },
+    );
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: FlashList identity changes must reset local reaction state even when the next item has equal initial values.
   useEffect(() => {
     setCurrentVoted(initialVoted);
     setCurrentCount(initialCount);
   }, [id, initialVoted, initialCount]);
 
-  const isVoted = currentVoted === 1 || currentVoted === -1;
+  const isVoted = shownVoted === 1 || shownVoted === -1;
 
   const primaryTint =
     colorScheme === 'dark' ? `${colors.primary}30` : `${colors.primary}18`;
@@ -87,6 +94,7 @@ export function SegmentedVoteCapsule({
         type={type}
         variant="segmented"
         allowCountShrink={allowCountShrink}
+        onPendingChange={handlePending}
         onVoteChange={(nextVoted, nextCount) => {
           setCurrentVoted(nextVoted);
           setCurrentCount(nextCount);
@@ -102,6 +110,7 @@ export function SegmentedVoteCapsule({
             voted={currentVoted}
             type={type}
             variant="segmented"
+            onPendingChange={handlePending}
             onVoteChange={(nextVoted, nextCount) => {
               setCurrentVoted(nextVoted);
               if (nextCount !== undefined) {
