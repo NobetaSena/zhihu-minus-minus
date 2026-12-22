@@ -19,6 +19,7 @@ import {
   View,
 } from 'react-native';
 import { SvgUri } from 'react-native-svg';
+import { useShallow } from 'zustand/react/shallow';
 import { useRuntimeThemeColors } from '@/components/Themed';
 import { PaneModal as Modal } from '@/features/adaptive-layout/PaneModal';
 import {
@@ -1351,7 +1352,15 @@ const NativeDocumentContent = React.memo(function NativeDocumentContent({
   interactive = true,
 }: ZhihuNativeContentProps & { revision: number; interactive?: boolean }) {
   const dimensions = useWindowDimensions();
-  const settings = useSettingsStore();
+  const settings = useSettingsStore(
+    useShallow((state) => ({
+      imageLoadingMode: state.imageLoadingMode,
+      fontSizeScale: state.fontSizeScale,
+      lineHeightScale: state.lineHeightScale,
+      enableSegmentTap: state.enableSegmentTap,
+      removeImageWatermark: state.removeImageWatermark,
+    })),
+  );
   const manualImages = settings.imageLoadingMode === 'manual';
   const themeColors = useRuntimeThemeColors();
   const textColor = themeColors.text;

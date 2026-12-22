@@ -11,6 +11,7 @@ import React, {
   useState,
 } from 'react';
 import { Image, Linking, StyleSheet } from 'react-native';
+import { useShallow } from 'zustand/react/shallow';
 import {
   getAnswer,
   reactAnswerSegment,
@@ -346,7 +347,14 @@ export const ZhihuContent: React.FC<ZhihuContentProps> = React.memo(
     const colorScheme = useColorScheme();
     const paneActive = usePaneActive();
     const selectionEnabled = selectable && paneActive;
-    const settings = useSettingsStore();
+    const settings = useSettingsStore(
+      useShallow((state) => ({
+        fontSizeScale: state.fontSizeScale,
+        lineHeightScale: state.lineHeightScale,
+        richContentRenderer: state.richContentRenderer,
+        enableSegmentTap: state.enableSegmentTap,
+      })),
+    );
     const fontSizeScale = fontSizeOverride ?? settings.fontSizeScale;
     const lineHeightScale = lineHeightOverride ?? settings.lineHeightScale;
     const selectedRenderer: RichContentRenderer =

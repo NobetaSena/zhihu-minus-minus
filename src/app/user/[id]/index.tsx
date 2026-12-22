@@ -409,11 +409,12 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
   const onPrimaryColor = useThemeColor({}, 'onPrimary');
   const linkColor = useThemeColor({}, 'link');
 
-  const { cookies, me: storedMe } = useAuthStore();
+  const isSignedIn = useAuthStore((state) => Boolean(state.cookies));
+  const storedMe = useAuthStore((state) => state.me);
   const { data: fetchedMe } = useQuery({
     queryKey: ['me'],
     queryFn: () => getMe(),
-    enabled: !!cookies,
+    enabled: isSignedIn,
   });
   const me = fetchedMe || storedMe;
 
@@ -431,7 +432,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
   const enableBrowseHistory = useSettingsStore((s) => s.enableBrowseHistory);
 
   useEffect(() => {
-    if (cookies && enableBrowseHistory && user?.id) {
+    if (isSignedIn && enableBrowseHistory && user?.id) {
       void addReadHistory({
         content_token: String(user.id),
         content_type: 'profile',
@@ -439,7 +440,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
         console.warn('记录用户主页浏览历史失败');
       });
     }
-  }, [cookies, enableBrowseHistory, user?.id]);
+  }, [isSignedIn, enableBrowseHistory, user?.id]);
 
   // 1. 动态 Query
   const activitiesQuery = useInfiniteQuery({
@@ -686,7 +687,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
 
   const handleFollow = async () => {
     if (followLoading || !user) return;
-    if (!cookies) {
+    if (!isSignedIn) {
       router.push('/login');
       return;
     }

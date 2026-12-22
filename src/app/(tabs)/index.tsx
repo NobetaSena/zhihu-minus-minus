@@ -34,6 +34,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 // 使用 @ 别名导入组件
 import {
   FEED_URLS,
@@ -203,7 +204,14 @@ export default function HomeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string }>();
   const { visibleTabs, defaultTab, localCityName, useNativeIOSBottomTabs } =
-    useSettingsStore();
+    useSettingsStore(
+      useShallow((state) => ({
+        visibleTabs: state.visibleTabs,
+        defaultTab: state.defaultTab,
+        localCityName: state.localCityName,
+        useNativeIOSBottomTabs: state.useNativeIOSBottomTabs,
+      })),
+    );
   const nativeIOSBottomTabs = Platform.OS === 'ios' && useNativeIOSBottomTabs;
 
   const nativeHome =
@@ -282,7 +290,7 @@ export default function HomeScreen() {
     },
     ['onPageScroll'],
   );
-  const { cookies } = useAuthStore();
+  const isSignedIn = useAuthStore((state) => Boolean(state.cookies));
 
   const tintColor = useThemeColor({}, 'primary');
   const textColor = useThemeColor({}, 'text');
@@ -300,7 +308,7 @@ export default function HomeScreen() {
           : 0
         : 0;
   const { ready: guestCookieReady, attempt: guestBootstrapAttempt } =
-    useGuestBootstrap(!cookies);
+    useGuestBootstrap(!isSignedIn);
 
   // 懒加载 Tab 标签页记录：仅在访问过的 Tab 渲染对应组件，避免冷启动时并发请求所有 Tab 的接口
   const [visitedPages, setVisitedPages] = useState<Set<number>>(
@@ -912,14 +920,24 @@ const FeedList = React.forwardRef<
     ref,
   ) => {
     const queryClient = useQueryClient();
-    const { cookies, me } = useAuthStore();
+    const isSignedIn = useAuthStore((state) => Boolean(state.cookies));
+    const me = useAuthStore((state) => state.me);
     const {
       enableLocalFeedDedup,
       enableFeedCacheOnLaunch,
       recommendRequestIncludeDesktop,
       recommendRequestIncludeAdInterval,
       recommendRequestAdInterval,
-    } = useSettingsStore();
+    } = useSettingsStore(
+      useShallow((state) => ({
+        enableLocalFeedDedup: state.enableLocalFeedDedup,
+        enableFeedCacheOnLaunch: state.enableFeedCacheOnLaunch,
+        recommendRequestIncludeDesktop: state.recommendRequestIncludeDesktop,
+        recommendRequestIncludeAdInterval:
+          state.recommendRequestIncludeAdInterval,
+        recommendRequestAdInterval: state.recommendRequestAdInterval,
+      })),
+    );
     const tintColor = useThemeColor({}, 'primary');
     const backgroundColor = useThemeColor({}, 'background');
     const indicatorTrackColor = useThemeColor({}, 'border');
@@ -927,12 +945,12 @@ const FeedList = React.forwardRef<
     const refreshInFlightRef = useRef(false);
 
     const localAccountKey = useMemo(
-      () => resolveLocalAccountKey(me, Boolean(cookies)),
-      [cookies, me],
+      () => resolveLocalAccountKey(me, isSignedIn),
+      [isSignedIn, me],
     );
     const queryAccountKey = localAccountKey ?? 'authenticated-pending';
     const { markUninterested, filterRecommendations } = useRecommendFeedback(
-      tab === 'recommend' && cookies ? localAccountKey : null,
+      tab === 'recommend' && isSignedIn ? localAccountKey : null,
     );
     const localDedupEnabled =
       enableLocalFeedDedup &&
@@ -1070,7 +1088,7 @@ const FeedList = React.forwardRef<
         ['zhihu-feed', queryAccountKey, tab, recommendationRequestKey] as const,
       [queryAccountKey, recommendationRequestKey, tab],
     );
-    const isGuestRecommend = tab === 'recommend' && !cookies;
+    const isGuestRecommend = tab === 'recommend' && !isSignedIn;
     const {
       data,
       fetchNextPage: fetchNextFeedPage,
@@ -1148,14 +1166,14 @@ const FeedList = React.forwardRef<
         : undefined,
       staleTime: launchCacheContext && initialFeedCache ? 5 * 60 * 1000 : 0,
       enabled:
-        (!!cookies || guestCookieReady) &&
+        (isSignedIn || guestCookieReady) &&
         (!localDedupEnabled || exposureReady) &&
         (!launchCacheContext || isCacheCheckDone),
     });
     const isLoading =
       isFeedLoading ||
       (isPending && isPaused) ||
-      (!cookies && !guestCookieReady);
+      (!isSignedIn && !guestCookieReady);
     const fetchNextPage = useFeedPageReadTouch(
       feedQueryKey,
       fetchNextFeedPage,
@@ -1367,7 +1385,7 @@ const FeedList = React.forwardRef<
                 item={item as FeedItem}
                 tab={tab}
                 onUninterested={
-                  tab === 'recommend' && cookies && localAccountKey
+                  tab === 'recommend' && isSignedIn && localAccountKey
                     ? markUninterested
                     : undefined
                 }
@@ -1375,7 +1393,7 @@ const FeedList = React.forwardRef<
             );
           }}
           ListHeaderComponent={
-            cookies && tab === 'following' ? (
+            isSignedIn && tab === 'following' ? (
               <RecentMoments
                 isActive={isActive}
                 parentGesture={pagerGesture}
