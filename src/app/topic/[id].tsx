@@ -41,6 +41,7 @@ import {
   type ContentFilterSignals,
   isCollapsedGroup,
 } from '@/utils/feedFilter';
+import { formatCount } from '@/utils/formatCount';
 import { getCachedImageSource } from '@/utils/imageSource';
 import { refreshInfiniteQuery } from '@/utils/query';
 import { getProfileAvatarOriginalUrl } from '@/utils/userProfile';
@@ -217,7 +218,8 @@ export default function TopicDetail() {
           <View className="ml-4 flex-1 bg-transparent">
             <Text className="text-xl font-bold">{topic.name}</Text>
             <Text type="secondary" className="text-sm mt-1">
-              {topic.followers_count} 关注 · {topic.best_answers_count} 精华
+              {formatCount(topic.followers_count)} 关注 ·{' '}
+              {formatCount(topic.best_answers_count)} 精华
             </Text>
           </View>
           <FollowButton
@@ -475,11 +477,8 @@ function TopicStructureView({
                     {item.member.headline}
                   </Text>
                   <Text type="secondary" className="text-xs mt-1">
-                    {item.answer_count} 回答 ·{' '}
-                    {item.answer_votes >= 1000
-                      ? `${(item.answer_votes / 1000).toFixed(1)}k`
-                      : item.answer_votes}{' '}
-                    赞同
+                    {formatCount(item.answer_count)} 回答 ·{' '}
+                    {formatCount(item.answer_votes)} 赞同
                   </Text>
                 </View>
               </BouncyButton>

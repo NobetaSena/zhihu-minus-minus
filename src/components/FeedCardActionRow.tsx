@@ -120,7 +120,7 @@ export function FeedCardActionRow({
               accessibilityLabel={commentAccessibilityLabel}
               onPress={onComments}
             >
-              <Text type="caption">评论 {commentCount}</Text>
+              <Text type="caption">评论 {formatCount(commentCount)}</Text>
             </FeedTextTarget>
           </>
         )}

@@ -82,6 +82,20 @@ beforeEach(() => {
   useAuthStore.setState({ activeAccountIndex: 0 });
 });
 
+test('the fallback line shortens a large vote count', async () => {
+  const { wrapper } = setupClient();
+  const host = await render(
+    <ContentRelationshipNotice
+      contentType="answer"
+      contentId="101"
+      voteCount={21_345}
+      enabled={false}
+    />,
+    { wrapper },
+  );
+  expect(host.getByText('2.1万 人赞同了该回答')).toBeTruthy();
+});
+
 test('keeps one row before the body across inactive, loading and personalized states and opens current voters locally', async () => {
   let finish: ((value: ContentRelationshipTip) => void) | undefined;
   const relationship = {
