@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flex: 1,
-    minWidth: 180,
+    minWidth: 168,
     maxWidth: 228,
     flexDirection: 'row',
     alignItems: 'center',
