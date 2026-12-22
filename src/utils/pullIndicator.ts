@@ -1,4 +1,6 @@
 export const PULL_INDICATOR_SIZE = 24;
+/** Space between the header and the resting list, also part of the gap. */
+export const PULL_GAP_ABOVE = 10;
 /** The part of the ring that is coloured while loading. */
 export const PULL_ARC = 0.25;
 /** How far the ring turns with the finger before letting go refreshes. */
@@ -37,6 +39,7 @@ export function getPullIndicatorState(
     ),
     rotation: progress * PULL_TURN + spin,
     scale: 0.8 + progress * 0.2,
-    translateY: (Math.max(0, distance) - PULL_INDICATOR_SIZE) / 2,
+    translateY:
+      (Math.max(0, distance) - PULL_GAP_ABOVE - PULL_INDICATOR_SIZE) / 2,
   };
 }
