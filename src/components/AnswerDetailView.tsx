@@ -71,6 +71,7 @@ import { useDoubleTapAction } from '@/hooks/useDoubleTapAction';
 import { useOptimisticToggle } from '@/hooks/useOptimisticToggle';
 import { useProgressiveTailInteraction } from '@/hooks/useProgressiveTailInteraction';
 import { useReadingContentMeasurement } from '@/hooks/useReadingContentMeasurement';
+import { useReadingInset } from '@/hooks/useReadingInset';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
 import { useRichContentReadiness } from '@/hooks/useRichContentReadiness';
 import { getAuthSessionVersion, useAuthStore } from '@/store/useAuthStore';
@@ -214,6 +215,7 @@ export const AnswerDetailView = ({
   const fontSizeScale = useSettingsStore((state) => state.fontSizeScale);
   const lineHeightScale = useSettingsStore((state) => state.lineHeightScale);
   const dimensions = usePaneDimensions();
+  const readingInset = useReadingInset();
   const twoPane = useIsTwoPaneLayout();
   // Reserve the visible reading area during the fetch and native layout so
   // the footer does not jump into view before the measured body replaces it.
@@ -570,6 +572,7 @@ export const AnswerDetailView = ({
             contentContainerStyle={{
               paddingTop: navigationHeight + 14,
               paddingBottom: CONTENT_ACTION_BAR_HEIGHT + 36 + actionBarBottom,
+              paddingHorizontal: readingInset,
             }}
           >
             <View

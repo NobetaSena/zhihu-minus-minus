@@ -73,6 +73,7 @@ import { useDoubleTapAction } from '@/hooks/useDoubleTapAction';
 import { useOptimisticToggle } from '@/hooks/useOptimisticToggle';
 import { useProgressiveTailInteraction } from '@/hooks/useProgressiveTailInteraction';
 import { useReadingContentMeasurement } from '@/hooks/useReadingContentMeasurement';
+import { useReadingInset } from '@/hooks/useReadingInset';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
 import { useRichContentReadiness } from '@/hooks/useRichContentReadiness';
 import { getAuthSessionVersion, useAuthStore } from '@/store/useAuthStore';
@@ -128,6 +129,7 @@ export default function ArticleDetail() {
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const readingInset = useReadingInset();
   const contentViewRef = useRef<ViewInstance>(null);
 
   // 1. 获取日报详情
@@ -513,6 +515,8 @@ export default function ArticleDetail() {
             onMomentumScrollEnd={readingProgress.commitProgress}
             contentContainerStyle={{
               paddingTop: isDaily ? 0 : insets.top + 60,
+              // 日报的头图保持通栏，留白放在下面的正文上。
+              paddingHorizontal: isDaily ? 0 : readingInset,
               paddingBottom: isDaily
                 ? 100 + insets.bottom
                 : CONTENT_ACTION_BAR_HEIGHT +
@@ -605,7 +609,10 @@ export default function ArticleDetail() {
             )}
 
             {/* Content Render */}
-            <View className="px-[15px] bg-transparent mt-3">
+            <View
+              className="bg-transparent mt-3"
+              style={{ paddingHorizontal: 15 + (isDaily ? readingInset : 0) }}
+            >
               {!isDaily && (
                 <AnswerEndorsements endorsements={zhihuData?.endorsements} />
               )}
