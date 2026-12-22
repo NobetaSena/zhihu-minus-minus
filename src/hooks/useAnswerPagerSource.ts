@@ -20,7 +20,8 @@ import { seedGuestAnswerFromList } from '@/utils/guestAnswer';
 import { useContentListFilter } from './useContentListFilter';
 import { getZhihuNextOffset } from './useZhihuInfiniteQuery';
 
-const PROFILE_ANSWER_PAGER_INCLUDE = 'data[*].id,question.id,endorsements';
+const PROFILE_ANSWER_PAGER_INCLUDE =
+  'data[*].id,endorsements;data[*].question.id';
 
 export interface AnswerPagerSourceOptions {
   initialId: string;

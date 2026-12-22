@@ -70,9 +70,13 @@ export function normalizeAnswerPagerPage(
   };
 }
 
-/** 与问题页的回答列表用同样的过滤依据，两处的判断才一致。 */
-export const ANSWER_FILTER_FIELDS =
-  'content,answer_type,paid_info,content_need_truncated,is_labeled,author.is_following,relationship.upvoted_followees';
+/**
+ * 与问题页的回答列表用同样的过滤依据，两处的判断才一致。
+ *
+ * 知乎把带点字段之后的内容都算进那个子对象，直到分号为止，所以每个子对象单独一组。
+ */
+export const ANSWER_FILTER_INCLUDE =
+  'data[*].content,answer_type,paid_info,content_need_truncated,is_labeled;data[*].author.is_following;data[*].relationship.upvoted_followees';
 
 interface AnswerPagerRequestOptions extends ApiRequestOptions {
   withFilterSignals?: boolean;
@@ -91,7 +95,7 @@ export async function getQuestionAnswerPagerPage(
       ...options,
       params: {
         include: withFilterSignals
-          ? `data[*].id,endorsements,${ANSWER_FILTER_FIELDS}`
+          ? `data[*].id,endorsements;${ANSWER_FILTER_INCLUDE}`
           : 'data[*].id,endorsements',
         limit: 20,
         offset,

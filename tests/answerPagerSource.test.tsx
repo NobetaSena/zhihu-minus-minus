@@ -4,7 +4,10 @@ import { CanceledError } from 'axios';
 import type { PropsWithChildren } from 'react';
 import apiClient from '../src/api/client';
 import { normalizeAnswerPagerPage } from '../src/api/zhihu/answerPager';
-import { getQuestionAnswers } from '../src/api/zhihu/question';
+import {
+  getQuestionAnswers,
+  QUESTION_ANSWERS_INCLUDE,
+} from '../src/api/zhihu/question';
 import {
   type AnswerPagerSourceOptions,
   useAnswerPagerSource,
@@ -266,7 +269,7 @@ test('pages all non-profile origins within their question and isolates profile a
       signal: expect.any(AbortSignal),
       params: {
         include:
-          'data[*].id,question.id,endorsements;data[*].favlists_count,reaction,relationship.is_favorited',
+          'data[*].id,endorsements;data[*].question.id;data[*].favlists_count,reaction,relationship.is_favorited',
         limit: 20,
         offset: 0,
         sort_by: 'voteups',
@@ -747,4 +750,26 @@ test('filters question answers only when the filter covers every list', async ()
   await waitFor(() => expect(host.result.current.isSuccess).toBe(true));
   expect([...host.result.current.filteredIds]).toEqual([]);
   useSettingsStore.setState(saved, true);
+});
+
+test('requested fields are grouped by object, as Zhihu reads them', () => {
+  // After `author.name`, Zhihu takes `voteup_count` for a field of the author.
+  for (const group of QUESTION_ANSWERS_INCLUDE.split(';')) {
+    expect(group).toMatch(/^data\[\*\]\.(\w+\.)?\w+(,\w+)*$/);
+  }
+  const fields = QUESTION_ANSWERS_INCLUDE.split(';').flatMap((group) => {
+    const [first, ...rest] = group.replace('data[*].', '').split(',');
+    const parent = first.includes('.') ? `${first.split('.')[0]}.` : '';
+    return [first, ...rest.map((field) => parent + field)];
+  });
+  expect(fields).toEqual(
+    expect.arrayContaining([
+      'voteup_count',
+      'comment_count',
+      'favlists_count',
+      'author.is_following',
+      'relationship.voting',
+      'relationship.is_favorited',
+    ]),
+  );
 });
