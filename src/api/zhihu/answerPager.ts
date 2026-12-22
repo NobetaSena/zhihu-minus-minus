@@ -70,8 +70,8 @@ export function normalizeAnswerPagerPage(
   };
 }
 
-/** 与问题页回答列表相同的过滤依据。 */
-const FILTER_FIELDS =
+/** 与问题页的回答列表用同样的过滤依据，两处的判断才一致。 */
+export const ANSWER_FILTER_FIELDS =
   'content,answer_type,paid_info,content_need_truncated,is_labeled,author.is_following,relationship.upvoted_followees';
 
 interface AnswerPagerRequestOptions extends ApiRequestOptions {
@@ -91,7 +91,7 @@ export async function getQuestionAnswerPagerPage(
       ...options,
       params: {
         include: withFilterSignals
-          ? `data[*].id,endorsements,${FILTER_FIELDS}`
+          ? `data[*].id,endorsements,${ANSWER_FILTER_FIELDS}`
           : 'data[*].id,endorsements',
         limit: 20,
         offset,

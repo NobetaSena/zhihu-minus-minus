@@ -85,6 +85,7 @@ let mockPages:
 let mockFilteredIds: ReadonlySet<string> = new Set();
 let mockHasNextPage = false;
 let mockFetchingNextPage = false;
+let mockFetchFailed = false;
 const mockAnswerQuestions = new Map<string, { id: string; title: string }>();
 const mockUnavailableAnswers = new Set<string>();
 const mockPausedAnswers = new Set<string>();
@@ -152,7 +153,7 @@ jest.mock('../src/hooks/useAnswerPagerSource', () => ({
       fetchNextPage: mockFetchNextPage,
       hasNextPage: mockHasNextPage,
       isFetchingNextPage: mockFetchingNextPage,
-      isFetchNextPageError: false,
+      isFetchNextPageError: mockFetchFailed,
       filteredIds: mockFilteredIds,
       isQuestionSource: context.scene !== 'profile_answer',
       sessionVersion: mockSessionVersion,
@@ -403,6 +404,7 @@ beforeEach(() => {
   mockFilteredIds = new Set();
   mockHasNextPage = false;
   mockFetchingNextPage = false;
+  mockFetchFailed = false;
   mockPagerMounts = 0;
   mockHeaderProps = { collapsed: false, progress: { value: 0 } };
   mockHeaderMenuProps = {
@@ -758,6 +760,18 @@ describe('answer pager list transitions', () => {
     }
     expect(renderedAnswerIds()).toEqual(['42']);
     expect(mockFetchNextPage).toHaveBeenCalledTimes(5);
+  });
+
+  it('retries a failed load when the reader swipes at the end', async () => {
+    mockHasNextPage = true;
+    mockFetchFailed = true;
+    setList(['42', '11']);
+    mockFilteredIds = new Set(['11']);
+    await render(React.createElement(AnswerDetailScreen));
+    // The failure itself must not start a request loop.
+    expect(mockFetchNextPage).not.toHaveBeenCalled();
+    await startDrag();
+    expect(mockFetchNextPage).toHaveBeenCalledTimes(1);
   });
 
   it('allows a new selection without dragging after an append that produces no same-position callback', async () => {
@@ -1352,6 +1366,16 @@ function adaptiveAnswerScreen(twoPane: boolean) {
     React.createElement(AnswerDetailScreen),
   );
 }
+
+test('two panes load no extra answers, since they cannot be swiped to', async () => {
+  mockHasNextPage = true;
+  setList(['42', '11']);
+  mockFilteredIds = new Set(['11']);
+  const host = await render(adaptiveAnswerScreen(true));
+  expect(mockFetchNextPage).not.toHaveBeenCalled();
+  await host.rerender(adaptiveAnswerScreen(false));
+  expect(mockFetchNextPage).toHaveBeenCalledTimes(1);
+});
 
 test('two-pane rotation disables swiping while retaining the current answer, scroll and read session', async () => {
   setList(['42', '11']);

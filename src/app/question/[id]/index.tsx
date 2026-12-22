@@ -22,6 +22,7 @@ import {
   deleteAnswer,
   type QuestionAnswersResponse,
 } from '@/api/zhihu/answer';
+import { ANSWER_FILTER_FIELDS } from '@/api/zhihu/answerPager';
 import { recordReadHistory } from '@/api/zhihu/history';
 import { followMember, unfollowMember } from '@/api/zhihu/member';
 import {
@@ -386,8 +387,7 @@ export default function QuestionDetail() {
     queryFn: async ({ pageParam = 0, signal }) => {
       if (sessionVersion !== getAuthSessionVersion())
         throw new CanceledError('登录会话已切换');
-      const include =
-        'data[*].content,excerpt,endorsements,answer_type,paid_info,content_need_truncated,voteup_count,comment_count,favlists_count,author.name,author.avatar_url,author.headline,author.is_following,relationship.voting,relationship.is_author,relationship.is_favorited,created_time,updated_time,ip_info,segment_infos,link_card_info';
+      const include = `data[*].${ANSWER_FILTER_FIELDS},excerpt,endorsements,voteup_count,comment_count,favlists_count,author.name,author.avatar_url,author.headline,relationship.voting,relationship.is_author,relationship.is_favorited,created_time,updated_time,ip_info,segment_infos,link_card_info`;
       const result = await getQuestionAnswers(id, pageParam, sortBy, include, {
         signal,
       });

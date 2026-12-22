@@ -312,6 +312,8 @@ function AnswerDetailScreen() {
   const emptyLoads = useRef({ count: 0, length: 0 });
   useEffect(() => {
     if (
+      // 双栏不能左右滑，多取的回答看不到。
+      twoPane ||
       filteredIds.size === 0 ||
       currentPage < answerIds.length - 3 ||
       !hasNextPage ||
@@ -335,6 +337,7 @@ function AnswerDetailScreen() {
     hasNextPage,
     isFetchNextPageError,
     isFetchingNextPage,
+    twoPane,
   ]);
 
   const [menuTarget, setMenuTarget] = useState<{
@@ -448,6 +451,14 @@ function AnswerDetailScreen() {
           const state = event.nativeEvent.pageScrollState;
           if (state !== 'idle' && state !== 'dragging' && state !== 'settling')
             return;
+          // 上次没取到时，在末尾再滑一下就重试；只剩一页时没有翻页事件可用。
+          if (
+            state === 'dragging' &&
+            isFetchNextPageError &&
+            !isFetchingNextPage &&
+            currentPage >= answerIds.length - 1
+          )
+            void fetchNextPage();
           if (state !== 'idle') {
             // settling 也涵盖未经过 dragging 的辅助功能翻页。
             pendingPage.current = null;
