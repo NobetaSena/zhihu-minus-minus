@@ -86,6 +86,7 @@ let mockFilteredIds: ReadonlySet<string> = new Set();
 let mockHasNextPage = false;
 let mockFetchingNextPage = false;
 let mockFetchFailed = false;
+const mockRefetchList = jest.fn();
 const mockAnswerQuestions = new Map<string, { id: string; title: string }>();
 const mockUnavailableAnswers = new Set<string>();
 const mockPausedAnswers = new Set<string>();
@@ -154,6 +155,9 @@ jest.mock('../src/hooks/useAnswerPagerSource', () => ({
       hasNextPage: mockHasNextPage,
       isFetchingNextPage: mockFetchingNextPage,
       isFetchNextPageError: mockFetchFailed,
+      isError: mockFetchFailed,
+      isFetching: mockFetchingNextPage,
+      refetch: mockRefetchList,
       filteredIds: mockFilteredIds,
       isQuestionSource: context.scene !== 'profile_answer',
       sessionVersion: mockSessionVersion,
@@ -774,6 +778,16 @@ describe('answer pager list transitions', () => {
     expect(mockFetchNextPage).toHaveBeenCalledTimes(1);
   });
 
+  it('retries the first page by swiping when nothing could be loaded', async () => {
+    mockFetchFailed = true;
+    mockPages = undefined;
+    await render(React.createElement(AnswerDetailScreen));
+    expect(mockRefetchList).not.toHaveBeenCalled();
+    await startDrag();
+    expect(mockRefetchList).toHaveBeenCalledTimes(1);
+    expect(mockFetchNextPage).not.toHaveBeenCalled();
+  });
+
   it('allows a new selection without dragging after an append that produces no same-position callback', async () => {
     const page = await render(React.createElement(AnswerDetailScreen));
     setList(['42', '11']);
@@ -1372,6 +1386,8 @@ test('two panes load no extra answers, since they cannot be swiped to', async ()
   setList(['42', '11']);
   mockFilteredIds = new Set(['11']);
   const host = await render(adaptiveAnswerScreen(true));
+  // The native pager reports its page on mount as well.
+  await selectPage(0);
   expect(mockFetchNextPage).not.toHaveBeenCalled();
   await host.rerender(adaptiveAnswerScreen(false));
   expect(mockFetchNextPage).toHaveBeenCalledTimes(1);

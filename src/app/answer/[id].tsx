@@ -115,6 +115,9 @@ function AnswerDetailScreen() {
     hasNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
+    isError: listFailed,
+    isFetching: listFetching,
+    refetch: refetchList,
     filteredIds,
     pagerKey,
     isQuestionSource,
@@ -451,14 +454,17 @@ function AnswerDetailScreen() {
           const state = event.nativeEvent.pageScrollState;
           if (state !== 'idle' && state !== 'dragging' && state !== 'settling')
             return;
-          // 上次没取到时，在末尾再滑一下就重试；只剩一页时没有翻页事件可用。
+          // 没取到，或连续几页都被过滤时，在末尾再滑一下就接着取；
+          // 只剩一页时没有翻页事件可用。
           if (
             state === 'dragging' &&
-            isFetchNextPageError &&
-            !isFetchingNextPage &&
+            !listFetching &&
             currentPage >= answerIds.length - 1
-          )
-            void fetchNextPage();
+          ) {
+            emptyLoads.current.count = 0;
+            if (hasNextPage) void fetchNextPage();
+            else if (listFailed && !answersData) void refetchList();
+          }
           if (state !== 'idle') {
             // settling 也涵盖未经过 dragging 的辅助功能翻页。
             pendingPage.current = null;
@@ -532,6 +538,7 @@ function AnswerDetailScreen() {
 
           // 如果滑到了最后几个，预加载下一页 ID
           if (
+            !twoPane &&
             newIndex >= answerIds.length - 3 &&
             hasNextPage &&
             !isFetchingNextPage
