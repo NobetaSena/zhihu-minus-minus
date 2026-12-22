@@ -1116,3 +1116,32 @@ test.each([
     );
   },
 );
+
+test('a question card says how it is doing where other cards show votes', async () => {
+  const question: FeedItem = {
+    ...baseItem,
+    type: 'questions',
+    excerpt: '',
+    actionText: undefined,
+    created_time: new Date(2023, 4, 1, 12).getTime() / 1000,
+    answerCount: 12,
+    followerCount: 30,
+  };
+  const host = await render(<FeedCard item={question} />);
+  expect(host.getByText('12 个回答 · 30 人关注 · 2023-05-01')).toBeTruthy();
+  // The row is lower than the button, whose touch target must stay full size.
+  expect(host.getByLabelText('更多操作')).toHaveStyle({
+    width: 44,
+    height: 44,
+    marginVertical: -8,
+  });
+
+  await host.rerender(<FeedCard item={{ ...question, answerCount: 13 }} />);
+  expect(host.getByText(/^13 个回答/)).toBeTruthy();
+
+  await host.rerender(<FeedCard item={baseItem} />);
+  expect(host.queryByText(/个回答/)).toBeNull();
+  expect(host.getByLabelText('更多操作')).not.toHaveStyle({
+    marginVertical: -8,
+  });
+});

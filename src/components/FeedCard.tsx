@@ -34,6 +34,7 @@ import { seedContentDetailPreview } from '@/utils/contentDetailPreview';
 import { createGuestPreviewParams } from '@/utils/guestPreview';
 import { ImpactFeedbackStyle, impactAsync } from '@/utils/haptics';
 import { getCachedImageSource } from '@/utils/imageSource';
+import { getQuestionSummary } from '@/utils/questionSummary';
 import { getRecommendFeedbackTarget } from '@/utils/recommendFeedback';
 import { showToast } from '@/utils/toast';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
@@ -194,6 +195,8 @@ function areFeedCardPropsEqual(
     previousItem.voteCount === nextItem.voteCount &&
     previousItem.commentCount === nextItem.commentCount &&
     previousItem.favlistsCount === nextItem.favlistsCount &&
+    previousItem.answerCount === nextItem.answerCount &&
+    previousItem.followerCount === nextItem.followerCount &&
     previousItem.isCollected === nextItem.isCollected &&
     previousItem.voted === nextItem.voted &&
     previousItem.answerType === nextItem.answerType &&
@@ -560,7 +563,6 @@ const FeedCardComponent = ({
           textOnly ? undefined : surface,
           selected && { backgroundColor: selectionColor },
           { opacity: previewVisible ? 0 : 1 },
-          isQuestionType ? { paddingBottom: 10 } : undefined,
         ]}
         className="p-4 pb-2 mx-1.5"
       >
@@ -733,6 +735,7 @@ const FeedCardComponent = ({
           commentCount={item.commentCount}
           isCollected={storeCollected ?? item.isCollected}
           collectionCount={item.favlistsCount}
+          summary={isQuestionType ? getQuestionSummary(item) : undefined}
           textOnly={textOnly}
           voteAction={{
             onPress: toggleVote,

@@ -64,6 +64,8 @@ interface FeedCardActionRowProps {
   onComments: () => void;
   onMore: () => void;
   commentAccessibilityLabel?: string;
+  /** Shown in a lower row when the content has no votes or comments. */
+  summary?: string;
 }
 
 /** Shared inline actions for ordinary feed cards and answer preview cards. */
@@ -82,6 +84,7 @@ export function FeedCardActionRow({
   onComments,
   onMore,
   commentAccessibilityLabel = '评论',
+  summary,
 }: FeedCardActionRowProps) {
   const secondaryColor = useThemeColor({}, 'textSecondary');
   const collection =
@@ -171,11 +174,25 @@ export function FeedCardActionRow({
             </Text>
           </BouncyButton>
         </>
+      ) : summary ? (
+        <Text
+          type="secondary"
+          className="flex-1 mr-2"
+          style={{ fontSize: 13 }}
+          numberOfLines={1}
+        >
+          {summary}
+        </Text>
       ) : null}
       <MoreActionsButton
         onPress={onMore}
         color={secondaryColor}
-        style={{ marginLeft: 'auto', marginRight: -8 }}
+        style={{
+          marginLeft: 'auto',
+          marginRight: -8,
+          // The row is 28 high; the button keeps its full 44 touch target.
+          ...(summary !== undefined && { marginVertical: -8 }),
+        }}
       />
     </View>
   );

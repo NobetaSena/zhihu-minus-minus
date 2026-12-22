@@ -84,6 +84,9 @@ export interface ZhihuMemberActivityTarget {
   title?: string;
   excerpt?: string;
   excerpt_title?: string;
+  /** Questions only. */
+  answer_count?: number;
+  follower_count?: number;
   content?: string | ZhihuMemberActivityContentSegment[];
   image_url?: string;
   thumbnail?: string;

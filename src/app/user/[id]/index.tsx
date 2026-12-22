@@ -83,6 +83,7 @@ import {
   getProfileSyncedOffset,
 } from '@/utils/profileScroll';
 import { refreshInfiniteQuery } from '@/utils/query';
+import { getQuestionCounts } from '@/utils/questionSummary';
 import { parseZhihuUrl } from '@/utils/url';
 import {
   flattenUniquePages,
@@ -1077,6 +1078,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
         displayItem.reaction?.statistics?.comments ??
         0,
       ...getContentCollectionMetadata(displayItem),
+      ...(mappedType === 'questions' && getQuestionCounts(displayItem)),
       voted:
         mappedType === 'videos'
           ? 0
