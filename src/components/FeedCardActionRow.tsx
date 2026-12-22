@@ -47,6 +47,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 1,
   },
+  more: { marginLeft: 'auto', marginRight: -8 },
+  // The row is 28 high; the button keeps its full 44 touch target.
+  moreInLowRow: { marginLeft: 'auto', marginRight: -8, marginVertical: -8 },
 });
 
 interface FeedCardActionRowProps {
@@ -187,12 +190,7 @@ export function FeedCardActionRow({
       <MoreActionsButton
         onPress={onMore}
         color={secondaryColor}
-        style={{
-          marginLeft: 'auto',
-          marginRight: -8,
-          // The row is 28 high; the button keeps its full 44 touch target.
-          ...(summary !== undefined && { marginVertical: -8 }),
-        }}
+        style={summary === undefined ? styles.more : styles.moreInLowRow}
       />
     </View>
   );
