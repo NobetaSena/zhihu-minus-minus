@@ -32,6 +32,7 @@ import {
   View,
 } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
+import { VoteTriangle } from '@/components/VoteTriangle';
 import { usePaneActive } from '@/features/adaptive-layout/PaneContext';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import type {
@@ -39,6 +40,7 @@ import type {
   ZhihuSegmentMark,
   ZhihuSegmentReaction,
 } from '@/types/zhihu';
+import { formatCount } from '@/utils/formatCount';
 import { getCachedImageSource } from '@/utils/imageSource';
 import { showToast } from '@/utils/toast';
 import {
@@ -238,7 +240,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
 
     const fetchedStat =
       fetchedData?.voteup_count != null
-        ? `${fetchedData.voteup_count} 赞同`
+        ? `${formatCount(fetchedData.voteup_count)} 赞同`
         : fetchedData?.like_count != null
           ? `${fetchedData.like_count} 喜欢`
           : fetchedData?.answer_count != null
@@ -248,8 +250,9 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     const getLinkTypeIcon = (): React.ComponentProps<
       typeof Ionicons
     >['name'] => {
-      if (url.includes('/question/')) return 'help-circle';
+      // An answer's address also contains its question.
       if (url.includes('/answer/')) return 'chatbubble-ellipses';
+      if (url.includes('/question/')) return 'help-circle';
       if (url.includes('/pin/')) return 'navigate';
       return 'link';
     };
@@ -287,11 +290,20 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
             )}
             {!description && (
               <View className="flex-row items-center bg-transparent">
-                <Ionicons
-                  name={getLinkTypeIcon()}
-                  size={14}
-                  color={primaryColor}
-                />
+                {fetchedData?.voteup_count != null ? (
+                  <VoteTriangle
+                    active={false}
+                    direction="up"
+                    size={12}
+                    color={primaryColor}
+                  />
+                ) : (
+                  <Ionicons
+                    name={getLinkTypeIcon()}
+                    size={14}
+                    color={primaryColor}
+                  />
+                )}
                 <Text type="secondary" className="text-xs ml-1">
                   {fetchedStat || (isInternal ? '知乎内容' : '外部链接')}
                 </Text>

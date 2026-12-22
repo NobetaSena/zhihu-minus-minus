@@ -668,14 +668,16 @@ export default function QuestionDetail() {
                   {question.excerpt.replace(/<[^>]+>/g, '')}
                 </Text>
               ) : null}
-              <Text
-                type="tertiary"
-                className="mt-4"
-                style={{ fontSize: 12, lineHeight: 18 }}
-              >
-                {formatCount(question?.follower_count)} 关注 ·{' '}
-                {formatCount(question?.visit_count)} 浏览
-              </Text>
+              {question ? (
+                <Text
+                  type="tertiary"
+                  className="mt-4"
+                  style={{ fontSize: 12, lineHeight: 18 }}
+                >
+                  {formatCount(question.follower_count)} 关注 ·{' '}
+                  {formatCount(question.visit_count)} 浏览
+                </Text>
+              ) : null}
               <View className="flex-row flex-wrap items-center mt-3.5 gap-2">
                 <FollowButton
                   following={Boolean(question?.relationship?.is_following)}
@@ -740,7 +742,7 @@ export default function QuestionDetail() {
         </View>
         <View className="mx-5 flex-row justify-between items-center py-3.5 mb-1">
           <Text style={{ fontSize: 15, lineHeight: 22, fontWeight: '600' }}>
-            {question?.answer_count || 0} 个回答
+            {question ? `${question.answer_count || 0} 个回答` : '回答'}
           </Text>
           <View className="flex-row items-center gap-4">
             <BouncyButton

@@ -18,6 +18,7 @@ import type { ZhihuContentSegment } from '@/types/zhihu';
 import { seedAnswerPreviewEntry } from '@/utils/answerPreviewEntry';
 import { getAnswerReadingRouteParams } from '@/utils/answerReadingContext';
 import { seedContentDetailPreview } from '@/utils/contentDetailPreview';
+import { formatDate } from '@/utils/date';
 import { getZhihuVideoSource } from '@/utils/zhihuVideo';
 import { BouncyButton } from './BouncyButton';
 import { useContentCardSurface } from './contentCardSurface';
@@ -314,7 +315,7 @@ export const CreationCard = React.forwardRef<
               type="secondary"
               className="text-xs text-tertiary dark:text-tertiary-dark mr-3"
             >
-              {timestamp ? new Date(timestamp * 1000).toLocaleDateString() : ''}
+              {timestamp ? formatDate(timestamp) : ''}
             </Text>
             <MoreActionsButton
               onPress={() => setMenuVisible(true)}

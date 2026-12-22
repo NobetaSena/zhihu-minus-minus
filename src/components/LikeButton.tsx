@@ -14,6 +14,7 @@ import {
   voteContent,
 } from '@/api/zhihu';
 import { updateContentInteractionCaches } from '@/utils/contentCache';
+import { formatCount } from '@/utils/formatCount';
 import { showToast } from '@/utils/toast';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
 import { BouncyButton } from './BouncyButton';
@@ -239,7 +240,7 @@ export const LikeButton = ({
               numberOfLines={allowCountShrink ? 1 : undefined}
               ellipsizeMode={allowCountShrink ? 'tail' : undefined}
             >
-              {typeof count === 'number' ? count : count || 0}
+              {typeof count === 'number' ? formatCount(count) : count || 0}
             </Text>
           )}
           {variant === 'minimal' && (
@@ -249,7 +250,7 @@ export const LikeButton = ({
                 color: foregroundColor,
               }}
             >
-              {count}
+              {typeof count === 'number' ? formatCount(count) : count}
             </Text>
           )}
         </Animated.View>
@@ -262,7 +263,7 @@ export const LikeButton = ({
           }}
         >
           {typeof count === 'number' && count > 0
-            ? count
+            ? formatCount(count)
             : variant === 'default'
               ? '0 赞同'
               : '0'}

@@ -309,7 +309,8 @@ test('a server count replaces a string count and reaches the external callback',
   );
   await fireEvent.press(host.getByRole('button', { name: '反对' }));
   await waitFor(() => {
-    expect(host.getByText('12500')).toBeTruthy();
+    // Shown short, like the other counts; the callback gets the exact one.
+    expect(host.getByText('1.3万')).toBeTruthy();
     expect(onVoteChange).toHaveBeenCalledWith(-1, 12500);
   });
 });
