@@ -224,7 +224,7 @@ export const CreationCard = React.forwardRef<
       >
         <View>
           <Text
-            className="text-lg font-bold mb-1.5 leading-6 text-foreground dark:text-foreground-dark"
+            className="text-[16px] font-bold mb-1.5 leading-6 text-foreground dark:text-foreground-dark"
             numberOfLines={2}
           >
             {getTitle()}
@@ -233,7 +233,7 @@ export const CreationCard = React.forwardRef<
         <View className="bg-transparent mt-1" pointerEvents="none">
           <Text
             type="secondary"
-            className="text-[17px]"
+            className="text-[15px]"
             style={{ lineHeight: 27 }}
             numberOfLines={3}
           >
@@ -283,7 +283,10 @@ export const CreationCard = React.forwardRef<
                 className="flex-row items-center justify-center ml-3 p-2 rounded-full bg-transparent"
               >
                 <CommentBubbleIcon size={16} color={secondaryColor} />
-                <Text type="secondary" className="ml-1 text-xs font-semibold">
+                <Text
+                  type="secondary"
+                  className="ml-1 text-[13px] font-semibold"
+                >
                   {(item.comment_count ?? 0) > 0 ? item.comment_count : '0'}
                 </Text>
               </BouncyButton>

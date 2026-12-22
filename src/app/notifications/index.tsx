@@ -207,7 +207,10 @@ export default function NotificationScreen() {
           </View>
           <Text className="text-sm leading-5" numberOfLines={3}>
             {content?.verb ? (
-              <Text style={{ color: iconConfig.color, fontWeight: 'bold' }}>
+              <Text
+                className="text-sm"
+                style={{ color: iconConfig.color, fontWeight: 'bold' }}
+              >
                 {content.verb}{' '}
               </Text>
             ) : null}

@@ -271,7 +271,7 @@ const QuestionAnswerCard = React.memo(function QuestionAnswerCard({
           }
         >
           <CommentBubbleIcon size={16} color={secondaryColor} />
-          <Text type="secondary" className="ml-1 text-xs font-semibold">
+          <Text type="secondary" className="ml-1 text-[13px] font-semibold">
             {item.comment_count}
           </Text>
         </ContentActionButton>

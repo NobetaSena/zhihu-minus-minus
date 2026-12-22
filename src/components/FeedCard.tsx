@@ -271,7 +271,7 @@ const FeedCardComponent = ({
     typeof item.title === 'string' ? item.title : item.titleString || '';
   const sourceTitle = (
     <Text
-      className="text-lg font-bold leading-6 text-foreground dark:text-foreground-dark"
+      className="text-[16px] font-bold leading-6 text-foreground dark:text-foreground-dark"
       numberOfLines={2}
     >
       {item.title}

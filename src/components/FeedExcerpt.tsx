@@ -101,7 +101,7 @@ export const FeedExcerpt: React.FC<{
         isString(parsed.text) ? (
           <Text
             type="secondary"
-            className="text-[17px]"
+            className="text-[15px]"
             style={{ lineHeight: 27 }}
             numberOfLines={limitLines}
           >
@@ -110,7 +110,7 @@ export const FeedExcerpt: React.FC<{
         ) : (
           <Text
             type="secondary"
-            className="text-[17px]"
+            className="text-[15px]"
             style={{ lineHeight: 27 }}
             numberOfLines={limitLines}
           >

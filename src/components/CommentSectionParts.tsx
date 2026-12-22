@@ -265,6 +265,7 @@ export function CommentListItem({
                     <View className="flex-1 bg-transparent">
                       <Text className="text-xs">
                         <Text
+                          className="text-xs"
                           onPress={() =>
                             onPressProfile(
                               child.author.member.url_token ||

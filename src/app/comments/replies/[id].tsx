@@ -253,6 +253,7 @@ export default function ReplyDetailScreen() {
           <View type="secondary" className="flex-1 ml-3 bg-transparent">
             <Text className="font-semibold text-[13px] mb-1">
               <Text
+                className="text-[13px]"
                 onPress={() =>
                   goToProfile(
                     item.author.member.url_token || item.author.member.id,
@@ -263,11 +264,12 @@ export default function ReplyDetailScreen() {
                 <CommentIdentityBadges comment={item} />
               </Text>
               {item.reply_to_author && (
-                <Text type="secondary">
+                <Text type="secondary" className="text-[13px]">
                   {' '}
                   回复{' '}
                   <Text
                     type="primary"
+                    className="text-[13px]"
                     onPress={() =>
                       goToProfile(
                         item.reply_to_author?.member.url_token ||

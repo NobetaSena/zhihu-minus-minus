@@ -166,7 +166,7 @@ export function FeedCardActionRow({
             className="flex-row items-center bg-transparent ml-2 py-1 px-3 rounded-full"
           >
             <CommentBubbleIcon size={16} color={secondaryColor} />
-            <Text type="secondary" className="ml-1 text-xs font-semibold">
+            <Text type="secondary" className="ml-1 text-[13px] font-semibold">
               {commentCount > 0 ? commentCount : '0'}
             </Text>
           </BouncyButton>

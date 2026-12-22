@@ -256,7 +256,7 @@ export const LikeButton = ({
       )}
       {variant !== 'minimal' && variant !== 'segmented' && (
         <Text
-          className={`ml-1 text-[13px] font-semibold ${variant === 'ghost' ? 'text-xs ml-0.5' : ''}`}
+          className={`ml-1 text-[13px] font-semibold ${variant === 'ghost' ? 'ml-0.5' : ''}`}
           style={{
             color: foregroundColor,
           }}
