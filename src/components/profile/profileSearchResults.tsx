@@ -1,3 +1,5 @@
+// React Native's own Text takes its size from the text around it.
+import { Text } from 'react-native';
 import {
   type FeedItem,
   getContentCollectionMetadata,
@@ -6,7 +8,6 @@ import {
   type ZhihuMember,
 } from '@/api/zhihu';
 import type { FeedContentSegment } from '@/api/zhihu/feed';
-import { Text } from '@/components/Themed';
 import type { ZhihuSearchResultItem } from '@/types/zhihu';
 import { normalizeUserFeedType } from '@/utils/userProfile';
 import { getZhihuVideoSource } from '@/utils/zhihuVideo';

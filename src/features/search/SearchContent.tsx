@@ -2,7 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { FlashList } from '@shopify/flash-list';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import {
+  ActivityIndicator,
+  Text as NativeText,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getSearchSuggest, searchContent } from '@/api/zhihu';
 import type { FeedItem } from '@/api/zhihu/feed';
@@ -193,6 +198,14 @@ function FilterRow<Value extends string>({
   );
 }
 
+/** Takes its size from the text around it, which the themed Text would not. */
+function HighlightedWord({ children }: { children: string }) {
+  const color = useThemeColor({}, 'link');
+  return (
+    <NativeText style={{ color, fontWeight: '700' }}>{children}</NativeText>
+  );
+}
+
 function renderHighlightedText(text: string): React.ReactNode {
   if (!text) return '';
   const decodedText = text
@@ -211,14 +224,12 @@ function renderHighlightedText(text: string): React.ReactNode {
       {parts.map((part, i) => {
         if (part.startsWith('[[EM]]') && part.endsWith('[[/EM]]')) {
           return (
-            <Text
+            <HighlightedWord
               // biome-ignore lint/suspicious/noArrayIndexKey: parts 是同一段文本按 [[EM]] 标记 split 出的片段,数量与顺序由该次渲染的文本唯一决定,不增删也不重排。
               key={i}
-              type="primary"
-              className="font-bold"
             >
               {part.replace(/\[\[\/?EM\]\]/g, '')}
-            </Text>
+            </HighlightedWord>
           );
         }
         return part;
