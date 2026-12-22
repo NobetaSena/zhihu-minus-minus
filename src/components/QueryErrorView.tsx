@@ -1,8 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import { BouncyButton } from '@/components/BouncyButton';
 
 import { Text, useThemeColor, View } from '@/components/Themed';
-import { describeZhihuError } from '@/utils/zhihuError';
+import {
+  describeZhihuError,
+  getZhihuErrorCode,
+  ZHIHU_RISK_CONTROL_CODE,
+} from '@/utils/zhihuError';
 
 interface QueryErrorViewProps {
   message?: string;
@@ -10,6 +15,28 @@ interface QueryErrorViewProps {
   error?: unknown;
   onRetry: () => void;
   compact?: boolean;
+  /**
+   * The same content on Zhihu's website. Offered when Zhihu refuses the app:
+   * opening the page there lets the app load it afterwards.
+   */
+  webPath?: string;
+}
+
+function OpenWebsiteButton({ path }: { path: string }) {
+  const router = useRouter();
+  return (
+    <BouncyButton
+      accessibilityRole="button"
+      className="mt-1 px-5 py-2"
+      onPress={() =>
+        router.push({ pathname: '/settings/zhihu-web', params: { path } })
+      }
+    >
+      <Text type="primary" className="text-sm">
+        在网页中打开
+      </Text>
+    </BouncyButton>
+  );
 }
 
 export function QueryErrorView({
@@ -17,6 +44,7 @@ export function QueryErrorView({
   error,
   onRetry,
   compact = false,
+  webPath,
 }: QueryErrorViewProps) {
   const primaryColor = useThemeColor({}, 'primary');
   const onPrimary = useThemeColor({}, 'onPrimary');
@@ -55,6 +83,9 @@ export function QueryErrorView({
           重新加载
         </Text>
       </BouncyButton>
+      {webPath && getZhihuErrorCode(error) === ZHIHU_RISK_CONTROL_CODE ? (
+        <OpenWebsiteButton path={webPath} />
+      ) : null}
     </View>
   );
 }

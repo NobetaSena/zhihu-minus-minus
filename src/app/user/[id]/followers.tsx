@@ -70,6 +70,7 @@ export default function FollowersScreen() {
                 compact
                 message="关注者加载失败"
                 error={error}
+                webPath={`/people/${encodeURIComponent(id)}/followers`}
                 onRetry={() => void refetch()}
               />
             ) : (

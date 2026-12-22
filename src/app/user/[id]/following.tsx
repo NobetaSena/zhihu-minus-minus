@@ -474,6 +474,7 @@ export default function FollowingScreen() {
                         compact
                         message={`${tab.title}加载失败`}
                         error={query.error}
+                        webPath={`/people/${encodeURIComponent(id)}/following`}
                         onRetry={() => void query.refetch()}
                       />
                     ) : (
