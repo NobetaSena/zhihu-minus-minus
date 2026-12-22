@@ -375,6 +375,7 @@ export default function QuestionDetail() {
     isRefetching,
     isPending: answersPending,
     isError: answersError,
+    error: answersFailure,
   } = useInfiniteQuery<
     QuestionAnswersResponse,
     Error,
@@ -468,6 +469,7 @@ export default function QuestionDetail() {
     data: question,
     isLoading: qLoading,
     isError: questionError,
+    error: questionFailure,
     refetch: refetchQuestion,
   } = useQuery({
     queryKey: ['question', id, isAuthenticated, sessionVersion],
@@ -553,6 +555,7 @@ export default function QuestionDetail() {
             <QueryErrorView
               compact
               message="问题详情加载失败"
+              error={questionFailure}
               onRetry={() => void refetchQuestion()}
             />
           ) : (
@@ -803,6 +806,7 @@ export default function QuestionDetail() {
       secondaryTextColor,
       topicBackground,
       questionError,
+      questionFailure,
       refetchQuestion,
       router.push,
     ],
@@ -922,6 +926,7 @@ export default function QuestionDetail() {
             ) : answersError ? (
               <QueryErrorView
                 message="回答列表加载失败"
+                error={answersFailure}
                 onRetry={() => void refetch()}
               />
             ) : (

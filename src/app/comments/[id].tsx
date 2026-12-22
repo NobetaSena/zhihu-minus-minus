@@ -123,6 +123,7 @@ export default function CommentScreen() {
     comments,
     isLoading,
     isError,
+    error,
     isFetchNextPageError,
     isFetchingNextPage,
     hasNextPage,
@@ -316,6 +317,7 @@ export default function CommentScreen() {
               <QueryErrorView
                 compact
                 message="更多评论加载失败"
+                error={error}
                 onRetry={() => void fetchNextPage()}
               />
             ) : null
@@ -328,6 +330,7 @@ export default function CommentScreen() {
             ) : isError ? (
               <QueryErrorView
                 message="评论加载失败"
+                error={error}
                 onRetry={() => void refetch()}
               />
             ) : (

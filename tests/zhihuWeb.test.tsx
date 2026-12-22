@@ -6,6 +6,7 @@ import { QueryErrorView } from '../src/components/QueryErrorView';
 
 let mockVersion = 1;
 let mockPath: string | undefined;
+let mockCookies: string | null;
 const mockPush = jest.fn();
 const mockRefetch = jest.fn();
 const mockSync = jest.fn<Promise<void>, []>();
@@ -41,9 +42,11 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('../src/store/useAuthStore', () => ({
   getAuthSessionVersion: () => mockVersion,
-  useAuthStore: Object.assign((selector: () => unknown) => selector(), {
-    getState: () => ({ cookies: null }),
-  }),
+  useAuthStore: Object.assign(
+    (selector: (state: unknown) => unknown) =>
+      selector({ cookies: mockCookies }),
+    { getState: () => ({ cookies: null }) },
+  ),
 }));
 jest.mock('../src/utils/authSession', () => ({
   syncNativeSessionCookies: () => mockSync(),
@@ -73,6 +76,7 @@ beforeEach(() => {
   mockSync.mockResolvedValue(undefined);
   mockFinish.mockResolvedValue(false);
   mockPath = undefined;
+  mockCookies = 'z_c0=synthetic';
 });
 
 const refused = {
@@ -204,4 +208,28 @@ test('waits for the selected session, discards stale results and retries failure
   await host.findByTestId('zhihu-web');
   await host.unmount();
   expect(mockFinish).toHaveBeenCalledTimes(3);
+});
+
+test('a guest is offered sign-in instead, only when Zhihu refused', async () => {
+  mockCookies = null;
+  const props = { onRetry: jest.fn(), webPath: '/people/demo/followers' };
+  const host = await render(<QueryErrorView {...props} error={new Error()} />);
+  expect(host.queryByText('去登录')).toBeNull();
+  for (const status of [401, 403]) {
+    await host.rerender(
+      <QueryErrorView {...props} error={{ response: { status, data: {} } }} />,
+    );
+    await fireEvent.press(host.getByText('去登录'));
+    expect(mockPush).toHaveBeenLastCalledWith('/login');
+  }
+  await host.rerender(<QueryErrorView {...props} error={refused} />);
+  expect(host.queryByText('在网页中打开')).toBeNull();
+  mockCookies = 'z_c0=synthetic';
+  await host.rerender(
+    <QueryErrorView
+      {...props}
+      error={{ response: { status: 403, data: {} } }}
+    />,
+  );
+  expect(host.queryByText('去登录')).toBeNull();
 });

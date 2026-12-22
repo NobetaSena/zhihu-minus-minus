@@ -672,7 +672,8 @@ export const AnswerDetailView = ({
               />
             ) : isError && !answer && getZhihuErrorStatus(error) !== 404 ? (
               <QueryErrorView
-                message={isGuest ? getZhihuErrorMessage(error) : '回答加载失败'}
+                message="回答加载失败"
+                error={error}
                 onRetry={() => void refetch()}
               />
             ) : getZhihuErrorStatus(error) === 404 && !answer ? (

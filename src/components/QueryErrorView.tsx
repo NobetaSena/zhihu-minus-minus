@@ -3,9 +3,11 @@ import { useRouter } from 'expo-router';
 import { BouncyButton } from '@/components/BouncyButton';
 
 import { Text, useThemeColor, View } from '@/components/Themed';
+import { useAuthStore } from '@/store/useAuthStore';
 import {
   describeZhihuError,
   getZhihuErrorCode,
+  getZhihuErrorStatus,
   ZHIHU_RISK_CONTROL_CODE,
 } from '@/utils/zhihuError';
 
@@ -22,18 +24,28 @@ interface QueryErrorViewProps {
   webPath?: string;
 }
 
-function OpenWebsiteButton({ path }: { path: string }) {
+/** What can get past Zhihu's refusal: signing in, or a visit to its website. */
+function RefusalAction({ websitePath }: { websitePath?: string }) {
   const router = useRouter();
+  const signedIn = useAuthStore((state) => Boolean(state.cookies));
+  if (signedIn && !websitePath) return null;
   return (
     <BouncyButton
       accessibilityRole="button"
       className="mt-1 px-5 py-2"
       onPress={() =>
-        router.push({ pathname: '/settings/zhihu-web', params: { path } })
+        router.push(
+          signedIn
+            ? {
+                pathname: '/settings/zhihu-web',
+                params: { path: websitePath },
+              }
+            : '/login',
+        )
       }
     >
       <Text type="primary" className="text-sm">
-        在网页中打开
+        {signedIn ? '在网页中打开' : '去登录'}
       </Text>
     </BouncyButton>
   );
@@ -50,6 +62,7 @@ export function QueryErrorView({
   const onPrimary = useThemeColor({}, 'onPrimary');
   const mutedColor = useThemeColor({}, 'textTertiary');
   const reason = describeZhihuError(error);
+  const status = getZhihuErrorStatus(error);
 
   return (
     <View
@@ -83,8 +96,14 @@ export function QueryErrorView({
           重新加载
         </Text>
       </BouncyButton>
-      {webPath && getZhihuErrorCode(error) === ZHIHU_RISK_CONTROL_CODE ? (
-        <OpenWebsiteButton path={webPath} />
+      {status === 401 || status === 403 ? (
+        <RefusalAction
+          websitePath={
+            getZhihuErrorCode(error) === ZHIHU_RISK_CONTROL_CODE
+              ? webPath
+              : undefined
+          }
+        />
       ) : null}
     </View>
   );

@@ -110,6 +110,7 @@ export default function ReplyDetailScreen() {
     comments: replies,
     isLoading,
     isError,
+    error,
     isFetchNextPageError,
     refetch,
     refresh,
@@ -517,6 +518,7 @@ export default function ReplyDetailScreen() {
               <QueryErrorView
                 compact
                 message="更多回复加载失败"
+                error={error}
                 onRetry={() => void fetchNextPage()}
               />
             ) : null
@@ -529,6 +531,7 @@ export default function ReplyDetailScreen() {
             ) : isError ? (
               <QueryErrorView
                 message="回复加载失败"
+                error={error}
                 onRetry={() => void refetch()}
               />
             ) : (

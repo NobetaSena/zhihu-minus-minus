@@ -124,7 +124,6 @@ import { ImpactFeedbackStyle, impactAsync } from '@/utils/haptics';
 import { resolveLocalAccountKey } from '@/utils/localAccount';
 import { refreshInfiniteQuery, shouldRetryQuery } from '@/utils/query';
 import { hasAdPromotion, parseRecommendData } from '@/utils/recommendFeed';
-import { getZhihuErrorMessage } from '@/utils/zhihuError';
 import ProfileScreen from './profile';
 import PublishScreen from './publish';
 
@@ -1451,7 +1450,8 @@ const FeedList = React.forwardRef<
               </View>
             ) : isError ? (
               <QueryErrorView
-                message={`Feed 加载失败：${getZhihuErrorMessage(feedError)}`}
+                message="内容加载失败"
+                error={feedError}
                 onRetry={() => void refetch()}
               />
             ) : (

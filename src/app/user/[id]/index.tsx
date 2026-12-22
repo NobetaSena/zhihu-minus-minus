@@ -420,6 +420,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
   const {
     data: user,
     isLoading: isUserLoading,
+    error: userError,
     refetch: refetchUser,
   } = useQuery({
     queryKey: ['user-detail', id],
@@ -564,6 +565,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
           pageCount: activitiesQuery.data?.pages.length ?? 0,
           isLoading: activitiesQuery.isLoading,
           isError: activitiesQuery.isError,
+          error: activitiesQuery.error,
           isFetchingNextPage: activitiesQuery.isFetchingNextPage,
           isFetchNextPageError: activitiesQuery.isFetchNextPageError,
           isFetching: activitiesQuery.isFetching,
@@ -578,6 +580,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
           pageCount: creationsQuery.data?.pages.length ?? 0,
           isLoading: creationsQuery.isLoading,
           isError: creationsQuery.isError,
+          error: creationsQuery.error,
           isFetchingNextPage: creationsQuery.isFetchingNextPage,
           isFetchNextPageError: creationsQuery.isFetchNextPageError,
           isFetching: creationsQuery.isFetching,
@@ -592,6 +595,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
           pageCount: answersQuery.data?.pages.length ?? 0,
           isLoading: answersQuery.isLoading,
           isError: answersQuery.isError,
+          error: answersQuery.error,
           isFetchingNextPage: answersQuery.isFetchingNextPage,
           isFetchNextPageError: answersQuery.isFetchNextPageError,
           isFetching: answersQuery.isFetching,
@@ -606,6 +610,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
           pageCount: articlesQuery.data?.pages.length ?? 0,
           isLoading: articlesQuery.isLoading,
           isError: articlesQuery.isError,
+          error: articlesQuery.error,
           isFetchingNextPage: articlesQuery.isFetchingNextPage,
           isFetchNextPageError: articlesQuery.isFetchNextPageError,
           isFetching: articlesQuery.isFetching,
@@ -620,6 +625,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
           pageCount: questionsQuery.data?.pages.length ?? 0,
           isLoading: questionsQuery.isLoading,
           isError: questionsQuery.isError,
+          error: questionsQuery.error,
           isFetchingNextPage: questionsQuery.isFetchingNextPage,
           isFetchNextPageError: questionsQuery.isFetchNextPageError,
           isFetching: questionsQuery.isFetching,
@@ -634,6 +640,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
           pageCount: columnsQuery.data?.pages.length ?? 0,
           isLoading: columnsQuery.isLoading,
           isError: columnsQuery.isError,
+          error: columnsQuery.error,
           isFetchingNextPage: columnsQuery.isFetchingNextPage,
           isFetchNextPageError: columnsQuery.isFetchNextPageError,
           isFetching: columnsQuery.isFetching,
@@ -648,6 +655,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
           pageCount: pinsQuery.data?.pages.length ?? 0,
           isLoading: pinsQuery.isLoading,
           isError: pinsQuery.isError,
+          error: pinsQuery.error,
           isFetchingNextPage: pinsQuery.isFetchingNextPage,
           isFetchNextPageError: pinsQuery.isFetchNextPageError,
           isFetching: pinsQuery.isFetching,
@@ -1131,6 +1139,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
         <View style={{ paddingTop: navigationHeight }}>
           <QueryErrorView
             message="用户资料加载失败"
+            error={userError}
             onRetry={() => void refetchUser()}
           />
         </View>

@@ -35,6 +35,7 @@ export interface ProfileListQuery {
   cursor?: string | number | null;
   isLoading: boolean;
   isError: boolean;
+  error?: unknown;
   isFetching: boolean;
   isFetchingNextPage: boolean;
   isFetchNextPageError: boolean;
@@ -366,6 +367,7 @@ export const ProfileTabList = forwardRef<
         ) : query.isError ? (
           <QueryErrorView
             message={`${label}加载失败`}
+            error={query.error}
             onRetry={() => void query.refetch().catch(() => undefined)}
           />
         ) : emptyState ? (
