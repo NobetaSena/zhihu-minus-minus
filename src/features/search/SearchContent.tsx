@@ -699,6 +699,8 @@ export function SearchContent({
           extraData={collapsedRowProps}
           key={resultsScope}
           ListHeaderComponent={resultsHeader}
+          // 键盘开着时，点一次「筛选」就要生效。
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(entry) =>
             isCollapsedGroup(entry) ? entry.groupKey : searchEntryKey(entry)
           }

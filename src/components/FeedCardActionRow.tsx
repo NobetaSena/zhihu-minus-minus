@@ -10,6 +10,7 @@ import { DownvoteButton } from '@/components/DownvoteButton';
 import { LikeButton, type VoteAction } from '@/components/LikeButton';
 import { MoreActionsButton } from '@/components/MoreActionsButton';
 import { Text, useThemeColor, View } from '@/components/Themed';
+import { formatCount } from '@/utils/formatCount';
 
 /** The row itself is pressable. Each inline action owns its touch and accessibility target. */
 export function FeedTextTarget({
@@ -111,7 +112,7 @@ export function FeedCardActionRow({
               onPress={voteAction.onPress}
             >
               <Text type="caption">
-                {voted === 1 ? '已赞同' : '赞同'} {voteCount}
+                {voted === 1 ? '已赞同' : '赞同'} {formatCount(voteCount)}
               </Text>
             </FeedTextTarget>
             {collection}
