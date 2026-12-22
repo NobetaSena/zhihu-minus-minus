@@ -605,13 +605,7 @@ export const AnswerDetailView = ({
                 scheduleOnUI(syncHeaderLayout, offset);
               }}
             >
-              <BouncyButton
-                accessibilityRole="button"
-                accessibilityLabel="查看问题"
-                onPress={() => {
-                  const target = answer?.question?.id || questionId;
-                  if (target) router.push(`/question/${target}`);
-                }}
+              <View
                 className="bg-transparent"
                 style={
                   titleInBar
@@ -623,11 +617,20 @@ export const AnswerDetailView = ({
                     : undefined
                 }
               >
+                {/* The button clips its content, so it has to fly along. */}
                 <TitleTransitionTarget
                   id={String(questionId || answer?.question?.id || id)}
                   enabled={isFocused}
                 >
-                  <View>
+                  <BouncyButton
+                    accessibilityRole="button"
+                    accessibilityLabel="查看问题"
+                    onPress={() => {
+                      const target = answer?.question?.id || questionId;
+                      if (target) router.push(`/question/${target}`);
+                    }}
+                    className="bg-transparent"
+                  >
                     <Text
                       style={
                         titleInBar
@@ -641,9 +644,9 @@ export const AnswerDetailView = ({
                     >
                       {title}
                     </Text>
-                  </View>
+                  </BouncyButton>
                 </TitleTransitionTarget>
-              </BouncyButton>
+              </View>
               <View
                 className={`flex-row items-center pb-5 justify-between gap-3 bg-transparent ${titleInBar ? 'pt-2' : 'pt-4'}`}
               >
