@@ -220,6 +220,7 @@ const QuestionAnswerCard = React.memo(function QuestionAnswerCard({
         </BouncyButton>
         {!item.relationship?.is_author ? (
           <FollowButton
+            tone="neutral"
             following={Boolean(item.author.is_following)}
             loading={followMutation.isPending}
             onPress={() => followMutation.mutate()}
@@ -461,7 +462,7 @@ export default function QuestionDetail() {
 
   const primaryColor = useThemeColor({}, 'primary');
   const linkColor = useThemeColor({}, 'link');
-  const onPrimaryColor = useThemeColor({}, 'onPrimary');
+  const primaryTransparent = useThemeColor({}, 'primaryTransparent');
   const topicBackground = useThemeColor({}, 'backgroundTertiary');
 
   const {
@@ -678,6 +679,7 @@ export default function QuestionDetail() {
               </Text>
               <View className="flex-row flex-wrap items-center mt-3.5 gap-2">
                 <FollowButton
+                  tone="neutral"
                   following={Boolean(question?.relationship?.is_following)}
                   loading={followMutation.isPending}
                   accessibilityLabel={
@@ -720,7 +722,7 @@ export default function QuestionDetail() {
                     paddingHorizontal: 15,
                     paddingVertical: 6,
                     borderRadius: 20,
-                    backgroundColor: primaryColor,
+                    backgroundColor: primaryTransparent,
                   }}
                 >
                   <Text
@@ -728,7 +730,7 @@ export default function QuestionDetail() {
                       fontSize: 14,
                       lineHeight: 21,
                       fontWeight: '600',
-                      color: onPrimaryColor,
+                      color: linkColor,
                     }}
                   >
                     写回答
@@ -799,7 +801,7 @@ export default function QuestionDetail() {
       shortDetail.probe,
       primaryColor,
       linkColor,
-      onPrimaryColor,
+      primaryTransparent,
       secondaryTextColor,
       topicBackground,
       questionError,
