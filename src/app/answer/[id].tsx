@@ -497,7 +497,15 @@ function AnswerDetailScreen() {
               id={aid}
               readSession={readSession}
               endorsementSource={endorsementSourcesByAnswer.get(aid)}
-              initialTitle={aid === initialId ? initialTitle : undefined}
+              // Answers to the same question can show its title at once.
+              initialTitle={
+                aid === initialId ||
+                isQuestionSource ||
+                (questionId !== undefined &&
+                  questionIdsByAnswer.get(aid) === String(questionId))
+                  ? initialTitle
+                  : undefined
+              }
               questionId={
                 questionIdsByAnswer.get(aid) ||
                 (isQuestionSource || aid === initialId
