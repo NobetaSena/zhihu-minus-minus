@@ -260,6 +260,14 @@
       "title": 20,
       "display": 28
     },
+    "classFontSize": {
+      "xs": 12,
+      "sm": 13,
+      "base": 15,
+      "lg": 17,
+      "xl": 20,
+      "2xl": 24
+    },
     "lineHeight": {
       "body": 1.5,
       "compact": 1.4,
