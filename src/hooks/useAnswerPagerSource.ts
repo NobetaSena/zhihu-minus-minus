@@ -15,7 +15,9 @@ import { getMemberRelations } from '@/api/zhihu/member';
 import { getQuestionAnswers } from '@/api/zhihu/question';
 import { getAuthSessionVersion, useAuthStore } from '@/store/useAuthStore';
 import type { AnswerReadingContext } from '@/utils/answerReadingContext';
+import { isCollapsedGroup } from '@/utils/feedFilter';
 import { seedGuestAnswerFromList } from '@/utils/guestAnswer';
+import { useContentListFilter } from './useContentListFilter';
 import { getZhihuNextOffset } from './useZhihuInfiniteQuery';
 
 const PROFILE_ANSWER_PAGER_INCLUDE = 'data[*].id,question.id,endorsements';
@@ -52,6 +54,9 @@ export function useAnswerPagerSource({
   const sourceSort = isQuestionSource
     ? sortBy
     : (context.memberSort ?? 'created');
+  // 与问题页的回答列表共用一套过滤；用户主页的回答列表不过滤，这里也不过滤。
+  const { filterEnabled, filterItems } = useContentListFilter('question');
+  const withFilterSignals = isQuestionSource && filterEnabled;
   const queryKey = useMemo(
     () =>
       [
@@ -60,8 +65,9 @@ export function useAnswerPagerSource({
         scene,
         sourceId,
         sourceSort,
+        ...(withFilterSignals ? ['filtered'] : []),
       ] as const,
-    [sessionVersion, scene, sourceId, sourceSort],
+    [sessionVersion, scene, sourceId, sourceSort, withFilterSignals],
   );
   const query = useInfiniteQuery<
     AnswerPagerPage,
@@ -99,7 +105,7 @@ export function useAnswerPagerSource({
             sessionVersion,
           );
         }
-        return normalizeAnswerPagerPage(guestPage);
+        return normalizeAnswerPagerPage(guestPage, withFilterSignals);
       }
       const offset =
         typeof pageParam === 'number'
@@ -123,6 +129,7 @@ export function useAnswerPagerSource({
             )
           : await getQuestionAnswerPagerPage(sourceId, sourceSort, offset, {
               signal,
+              withFilterSignals,
             });
       if (sessionVersion !== getAuthSessionVersion())
         throw new Error('登录状态已变化');
@@ -138,8 +145,24 @@ export function useAnswerPagerSource({
     enabled: Boolean(sourceId),
     staleTime: 5 * 60 * 1000,
   });
+  const filteredIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (!withFilterSignals) return ids;
+    const items = query.data?.pages.flatMap((page) => page.data) ?? [];
+    for (const item of items) ids.add(String(item.id));
+    const rows = filterItems(
+      items,
+      (item) => item.filterSignals,
+      (item) => String(item.id),
+    );
+    for (const row of rows)
+      if (!isCollapsedGroup(row)) ids.delete(String(row.id));
+    return ids;
+  }, [filterItems, query.data, withFilterSignals]);
   return {
     ...query,
+    /** 被内容过滤命中的回答，左右滑动时跳过。 */
+    filteredIds,
     pagerKey: JSON.stringify(queryKey),
     queryKey,
     isQuestionSource,

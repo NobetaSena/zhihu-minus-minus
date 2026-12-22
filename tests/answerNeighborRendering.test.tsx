@@ -198,6 +198,7 @@ jest.mock('../src/api/zhihu/history', () => ({ recordReadHistory: jest.fn() }));
 jest.mock('../src/hooks/useAnswerPagerSource', () => ({
   useAnswerPagerSource: () => ({
     data: { pages: [{ data: mockScreenAnswerIds.map((id) => ({ id })) }] },
+    filteredIds: new Set(),
     pagerKey: 'synthetic-question-session',
     isQuestionSource: true,
     sessionVersion: mockSessionVersion,

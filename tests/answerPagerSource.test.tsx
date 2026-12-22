@@ -10,6 +10,7 @@ import {
   useAnswerPagerSource,
 } from '../src/hooks/useAnswerPagerSource';
 import { useAuthStore } from '../src/store/useAuthStore';
+import { useSettingsStore } from '../src/store/useSettingsStore';
 import { getGuestAnswerKey } from '../src/utils/guestAnswer';
 
 jest.mock('../src/api/client', () => ({
@@ -687,4 +688,63 @@ test('discards a late guest page before it can seed any answer after the session
   );
   await host.unmount();
   client.clear();
+});
+
+test('filters question answers only when the filter covers every list', async () => {
+  const get = jest.mocked(apiClient.get);
+  get.mockReset();
+  useAuthStore.setState({ cookies: 'z_c0=synthetic-account' });
+  const saved = useSettingsStore.getState();
+  useSettingsStore.setState({
+    enableLocalFeedFilter: true,
+    filterScope: 'recommend',
+    filterRegexPatterns: ['一句话'],
+  });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
+  const wrapper = ({ children }: PropsWithChildren) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const answer = (id: string, content: string) => ({
+    id,
+    type: 'answer',
+    content,
+  });
+  get.mockResolvedValue({
+    data: {
+      data: [answer('long', '<p>正常回答</p>'), answer('short', '一句话')],
+      paging: { is_end: true, next: '' },
+    },
+  });
+  const options: AnswerPagerSourceOptions = {
+    initialId: 'long',
+    questionId: 'filtered-question',
+    sortBy: 'default',
+    context: { scene: 'recommend' },
+  };
+  const host = await renderHook(useAnswerPagerSource, {
+    initialProps: options,
+    wrapper,
+  });
+  await waitFor(() => expect(host.result.current.isSuccess).toBe(true));
+  const included = (call: number) =>
+    (get.mock.calls[call] as [string, { params: { include: string } }])[1]
+      .params.include;
+  expect(included(0)).toBe('data[*].id,endorsements');
+  expect([...host.result.current.filteredIds]).toEqual([]);
+
+  await act(async () => useSettingsStore.setState({ filterScope: 'all' }));
+  await waitFor(() => expect(host.result.current.isSuccess).toBe(true));
+  expect(included(1)).toContain('content');
+  expect([...host.result.current.filteredIds]).toEqual(['short']);
+
+  // An author's own answers are paged as they are.
+  await host.rerender({
+    ...options,
+    context: { scene: 'profile_answer', memberId: 'member-a' },
+  });
+  await waitFor(() => expect(host.result.current.isSuccess).toBe(true));
+  expect([...host.result.current.filteredIds]).toEqual([]);
+  useSettingsStore.setState(saved, true);
 });

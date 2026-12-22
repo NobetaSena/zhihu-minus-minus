@@ -82,6 +82,9 @@ let mockPages:
       }[];
     }[]
   | undefined;
+let mockFilteredIds: ReadonlySet<string> = new Set();
+let mockHasNextPage = false;
+let mockFetchingNextPage = false;
 const mockAnswerQuestions = new Map<string, { id: string; title: string }>();
 const mockUnavailableAnswers = new Set<string>();
 const mockPausedAnswers = new Set<string>();
@@ -147,8 +150,10 @@ jest.mock('../src/hooks/useAnswerPagerSource', () => ({
     return {
       data: mockPages ? { pages: mockPages } : undefined,
       fetchNextPage: mockFetchNextPage,
-      hasNextPage: false,
-      isFetchingNextPage: false,
+      hasNextPage: mockHasNextPage,
+      isFetchingNextPage: mockFetchingNextPage,
+      isFetchNextPageError: false,
+      filteredIds: mockFilteredIds,
       isQuestionSource: context.scene !== 'profile_answer',
       sessionVersion: mockSessionVersion,
       pagerKey: JSON.stringify([
@@ -395,6 +400,9 @@ beforeEach(() => {
     answerScene: 'question_feed',
   };
   mockPages = undefined;
+  mockFilteredIds = new Set();
+  mockHasNextPage = false;
+  mockFetchingNextPage = false;
   mockPagerMounts = 0;
   mockHeaderProps = { collapsed: false, progress: { value: 0 } };
   mockHeaderMenuProps = {
@@ -713,6 +721,43 @@ describe('answer pager list transitions', () => {
     await selectPage(1);
     expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
     expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11' });
+  });
+
+  it('skips filtered answers but keeps the opened one in place', async () => {
+    setList(['11', '42', '99', '12']);
+    mockFilteredIds = new Set(['42', '99']);
+    const page = await render(React.createElement(AnswerDetailScreen));
+    expect(renderedAnswerIds()).toEqual(['11', '42', '12']);
+    expect(mockAnswerProps.get('42')?.isFocused).toBe(true);
+    // The answer being read stays even when the rules change to match it.
+    await selectPage(2);
+    mockFilteredIds = new Set(['99', '12']);
+    await page.rerender(React.createElement(AnswerDetailScreen));
+    expect(renderedAnswerIds()).toEqual(['11', '42', '12']);
+    expect(mockAnswerProps.get('12')?.isFocused).toBe(true);
+  });
+
+  it('loads on when a page is filtered away, and stops after a few', async () => {
+    mockHasNextPage = true;
+    setList(['42', '11']);
+    const page = await render(React.createElement(AnswerDetailScreen));
+    // Without filtering, only a swipe asks for more.
+    expect(mockFetchNextPage).not.toHaveBeenCalled();
+    const ids = ['42', '11'];
+    mockFilteredIds = new Set(['11']);
+    await page.rerender(React.createElement(AnswerDetailScreen));
+    expect(mockFetchNextPage).toHaveBeenCalledTimes(1);
+    for (let load = 0; load < 8; load++) {
+      mockFetchingNextPage = true;
+      await page.rerender(React.createElement(AnswerDetailScreen));
+      mockFetchingNextPage = false;
+      ids.push(`filtered-${load}`);
+      setList(ids);
+      mockFilteredIds = new Set(ids.slice(1));
+      await page.rerender(React.createElement(AnswerDetailScreen));
+    }
+    expect(renderedAnswerIds()).toEqual(['42']);
+    expect(mockFetchNextPage).toHaveBeenCalledTimes(5);
   });
 
   it('allows a new selection without dragging after an append that produces no same-position callback', async () => {

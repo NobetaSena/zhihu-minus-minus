@@ -28,6 +28,9 @@ import { useNeighborAnswerPrefetch } from '@/hooks/useNeighborAnswerPrefetch';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { getAnswerReadingContext } from '@/utils/answerReadingContext';
 
+/** 连续这么多页都被过滤完就停下，避免一直请求。 */
+const MAX_EMPTY_LOADS = 5;
+
 export default function AnswerScreen() {
   const params = useLocalSearchParams<{
     id: string;
@@ -111,6 +114,8 @@ function AnswerDetailScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
+    filteredIds,
     pagerKey,
     isQuestionSource,
     sessionVersion,
@@ -163,7 +168,11 @@ function AnswerDetailScreen() {
     const listIds: string[] =
       answersData?.pages
         .flatMap((page) => page.data)
-        .map((item) => item.id.toString()) || [];
+        .map((item) => item.id.toString())
+        // 点开的和正在看的回答不受过滤影响，也保持它们在列表中的位置。
+        .filter(
+          (id) => id === initialId || id === selectedId || !filteredIds.has(id),
+        ) || [];
 
     let combined = listIds;
     // 确保初始 ID 在列表中
@@ -177,7 +186,7 @@ function AnswerDetailScreen() {
 
     // 使用 Set 去重
     return Array.from(new Set(combined));
-  }, [answersData, initialId, selectedId]);
+  }, [answersData, filteredIds, initialId, selectedId]);
 
   type PageMotion = 'idle' | 'dragging' | 'settling';
   const [pageMotion, setPageMotion] = useState<{
@@ -298,6 +307,35 @@ function AnswerDetailScreen() {
     nativePage.current = { pagerKey, pageListKey, index: currentPage };
     pagerRef.current?.setPageWithoutAnimation(currentPage);
   }, [currentPage, initialId, pageListKey, pagerKey]);
+
+  // 过滤可能让一整页都没有可看的回答，此时没有新的翻页动作来触发加载。
+  const emptyLoads = useRef({ count: 0, length: 0 });
+  useEffect(() => {
+    if (
+      filteredIds.size === 0 ||
+      currentPage < answerIds.length - 3 ||
+      !hasNextPage ||
+      isFetchingNextPage ||
+      isFetchNextPageError
+    )
+      return;
+    const state = emptyLoads.current;
+    if (state.length !== answerIds.length) {
+      state.length = answerIds.length;
+      state.count = 0;
+    }
+    if (state.count >= MAX_EMPTY_LOADS) return;
+    state.count++;
+    void fetchNextPage();
+  }, [
+    answerIds.length,
+    currentPage,
+    fetchNextPage,
+    filteredIds,
+    hasNextPage,
+    isFetchNextPageError,
+    isFetchingNextPage,
+  ]);
 
   const [menuTarget, setMenuTarget] = useState<{
     pagerKey: string;
