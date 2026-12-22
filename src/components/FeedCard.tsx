@@ -447,6 +447,7 @@ const FeedCardComponent = ({
             key: 'uninterested',
             label: '不喜欢，减少相似内容',
             icon: 'eye-off-outline',
+            separated: true,
             onPress: () => onUninterested(item),
           },
         ]

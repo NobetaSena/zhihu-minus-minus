@@ -1,4 +1,4 @@
-import { Platform, Share } from 'react-native';
+import { Share } from 'react-native';
 import { showToast } from '@/utils/toast';
 
 export type ContentShareType =
@@ -123,27 +123,20 @@ export function buildContentShareText(
 export async function shareContent(
   type: ContentShareType,
   data: ContentShareData,
-  format: 'link' | 'information',
 ): Promise<void> {
-  const url = resolveContentShareUrl(type, data);
-  if (!url) {
+  // Keep the link inside the message: Android drops a separate url, and iOS
+  // would share it as a second item.
+  const message = buildContentShareText(type, data, 'plain');
+  if (!message) {
     showToast('当前内容暂时无法分享');
     return;
   }
   const title = singleLine(data.title) || `知乎${contentLabels[type]}`;
   try {
-    // iOS treats url and message as separate items. Keep the URL in one item.
-    const content =
-      format === 'link' && Platform.OS === 'ios'
-        ? { url, title }
-        : {
-            message:
-              format === 'information'
-                ? buildContentShareText(type, data, 'plain')
-                : url,
-            title,
-          };
-    await Share.share(content, { subject: title, dialogTitle: title });
+    await Share.share(
+      { message, title },
+      { subject: title, dialogTitle: title },
+    );
   } catch (error: unknown) {
     if (
       typeof error === 'object' &&
