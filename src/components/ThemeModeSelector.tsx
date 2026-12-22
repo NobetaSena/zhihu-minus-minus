@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { type ComponentProps, useEffect } from 'react';
-import { View as RNView, StyleSheet } from 'react-native';
+import { View as RNView, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { BouncyButton } from '@/components/BouncyButton';
 import { Text, useThemeColor } from '@/components/Themed';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { type ThemeMode, useThemeStore } from '@/store/useThemeStore';
 import { selectionAsync } from '@/utils/haptics';
 
@@ -25,6 +26,9 @@ const THEME_MODE_OPTIONS: ReadonlyArray<{
 export function ThemeModeSelector() {
   const themeMode = useThemeStore((state) => state.themeMode);
   const setThemeMode = useThemeStore((state) => state.setThemeMode);
+  const { fontScale } = useWindowDimensions();
+  const textScale =
+    Math.max(1, fontScale) * useSettingsStore((state) => state.fontSizeScale);
   const primaryColor = useThemeColor({}, 'primary');
   const controlBackground = useThemeColor({}, 'controlBackground');
   const mutedTextColor = useThemeColor({}, 'textSecondary');
@@ -74,6 +78,7 @@ export function ThemeModeSelector() {
         style={[
           styles.segmentedControl,
           { backgroundColor: controlBackground, borderColor: controlBorder },
+          { minWidth: 168 * textScale, maxWidth: 228 * textScale },
         ]}
         accessibilityRole="radiogroup"
         accessibilityLabel="主题模式"
@@ -174,13 +179,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    // 屏幕窄或字体大时，选项换到下一行，不截断文字。
+    flexWrap: 'wrap',
     gap: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   headingCopy: {
-    flexShrink: 1,
-    minWidth: 0,
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -200,8 +206,6 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flex: 1,
-    minWidth: 168,
-    maxWidth: 228,
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 40,
