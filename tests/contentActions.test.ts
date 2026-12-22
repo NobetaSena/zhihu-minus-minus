@@ -106,7 +106,20 @@ test('does not invent missing author metadata or generate text for invalid IDs',
   expect(buildContentShareText('answer', { id: '' }, 'markdown')).toBe('');
 });
 
-test.each(['android', 'ios', 'web'] as const)(
+test('iOS shares a real link, which link-only apps need', async () => {
+  Platform.OS = 'ios';
+  await shareContent('answer', {
+    id: 42,
+    title: '示例问题',
+    author: '示例作者',
+  });
+  expect(share).toHaveBeenCalledWith(
+    { url: 'https://www.zhihu.com/answer/42', title: '示例问题' },
+    { subject: '示例问题', dialogTitle: '示例问题' },
+  );
+});
+
+test.each(['android', 'web'] as const)(
   '%s shares title, author and link once, all in the message',
   async (platform) => {
     Platform.OS = platform;
@@ -115,7 +128,7 @@ test.each(['android', 'ios', 'web'] as const)(
       title: '示例问题',
       author: '示例作者',
     });
-    // Android drops a separate url and iOS would add it a second time.
+    // Android drops a separate url.
     expect(share).toHaveBeenCalledWith(
       {
         message:

@@ -1,4 +1,4 @@
-import { Share } from 'react-native';
+import { Platform, Share } from 'react-native';
 import { showToast } from '@/utils/toast';
 
 export type ContentShareType =
@@ -124,17 +124,19 @@ export async function shareContent(
   type: ContentShareType,
   data: ContentShareData,
 ): Promise<void> {
-  // Keep the link inside the message: Android drops a separate url, and iOS
-  // would share it as a second item.
-  const message = buildContentShareText(type, data, 'plain');
-  if (!message) {
+  const url = resolveContentShareUrl(type, data);
+  if (!url) {
     showToast('当前内容暂时无法分享');
     return;
   }
   const title = singleLine(data.title) || `知乎${contentLabels[type]}`;
   try {
     await Share.share(
-      { message, title },
+      // iOS apps that take links only show up for a real url, and draw its
+      // title themselves. Android drops the url, so it goes in the message.
+      Platform.OS === 'ios'
+        ? { url, title }
+        : { message: buildContentShareText(type, data, 'plain'), title },
       { subject: title, dialogTitle: title },
     );
   } catch (error: unknown) {
