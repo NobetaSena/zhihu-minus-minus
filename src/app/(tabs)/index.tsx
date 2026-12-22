@@ -1368,9 +1368,11 @@ const FeedList = React.forwardRef<
           scrollEventThrottle={16}
           contentContainerStyle={{
             paddingTop: contentTop,
-            // The tab bar has slid away by the time a long list ends.
+            // The tab bar has slid away by the time a long list ends, but it
+            // comes back after switching pages: keep a retry clear of it.
             paddingBottom:
               Platform.OS === 'android' &&
+              !isFetchNextPageError &&
               flattenedData.length > MIN_RENDERABLE_ITEMS
                 ? insets.bottom
                 : 120,

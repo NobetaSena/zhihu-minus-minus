@@ -108,7 +108,7 @@ export function VoterListModal({
         <View className="flex-1 items-center justify-center py-12">
           <ActivityIndicator color={primaryColor} />
         </View>
-      ) : query.isError ? (
+      ) : query.isError && uniqueVoters.length === 0 ? (
         <View className="items-center justify-center px-5 py-12">
           <Text type="secondary">赞同者暂时加载失败</Text>
           <BouncyButton

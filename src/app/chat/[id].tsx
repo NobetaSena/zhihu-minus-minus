@@ -65,6 +65,7 @@ export default function ChatScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     refetch,
     latestKey,
   } = useChatMessages(id, accountKey);
@@ -208,15 +209,19 @@ export default function ChatScreen() {
           renderItem={renderMessage}
           inverted={true}
           onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+            if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError)
+              void fetchNextPage();
           }}
           contentContainerStyle={{ paddingVertical: 20 }}
           ListFooterComponent={() =>
-            isFetchingNextPage ? (
+            isFetchingNextPage || isFetchNextPageError ? (
               <ListFooter
                 count={messages.length}
-                loading
+                loading={isFetchingNextPage}
                 hasMore
+                failed={isFetchNextPageError}
+                failedText="更早的消息加载失败"
+                onRetry={() => void fetchNextPage()}
                 inset={false}
               />
             ) : isLoading ? (

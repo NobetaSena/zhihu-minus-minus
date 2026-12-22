@@ -803,7 +803,8 @@ export function AnswerPreviewList({
               loading={query.isPending || query.isFetchingNextPage}
               hasMore={Boolean(query.hasNextPage)}
               failed={query.isError}
-              failedText={`后续回答加载失败：${getZhihuErrorMessage(query.error)}`}
+              failedText="后续回答加载失败"
+              error={query.error}
               onRetry={() =>
                 void (query.isFetchNextPageError
                   ? query.fetchNextPage()
