@@ -227,6 +227,7 @@ jest.mock('../src/components/Themed', () => {
     useThemeColor: () => '#1364cc',
     useRuntimeThemeColors: () => ({
       shadow: '#000000',
+      backgroundSecondary: '#ffffff',
       contentOverlayStrong: '#ffffff',
       contentBorder: '#cccccc',
     }),

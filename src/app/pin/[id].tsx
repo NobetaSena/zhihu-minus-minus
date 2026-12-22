@@ -408,6 +408,7 @@ export default function PinDetailScreen() {
         <ContentActionBar
           bottomInset={insets.bottom}
           variant="islands"
+          pageColor={backgroundColor}
           interactiveGlass
           shrinkLeading
           leading={
