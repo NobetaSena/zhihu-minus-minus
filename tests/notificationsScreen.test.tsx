@@ -15,6 +15,9 @@ import type {
 const mockNavigation = { setOptions: jest.fn() };
 const mockRouter = { push: jest.fn() };
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
+jest.mock('../src/components/ThemedLoadingIndicator', () => ({
+  ThemedLoadingIndicator: 'ThemedLoadingIndicator',
+}));
 jest.mock('@shopify/flash-list', () => ({
   FlashList: jest.requireActual('react-native').FlatList,
 }));
