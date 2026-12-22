@@ -102,6 +102,7 @@ import { getTargetFilterMetadata } from '@/utils/contentFilterSignals';
 import {
   actionTextNamesAuthor,
   formatFeedActionText,
+  getNamedActor,
 } from '@/utils/feedActionText';
 import { supportsLocalFeedDedup } from '@/utils/feedDedup';
 import { type FilteredListItem, isCollapsedGroup } from '@/utils/feedFilter';
@@ -1497,6 +1498,7 @@ function parseFollowingData(item: RawFeedItem): FeedItem | null {
       item.actors?.[0],
       target.author?.id,
     ),
+    actor: getNamedActor(item.action_text, item.actors?.[0]),
     author: {
       id: target.author?.id || '',
       url_token: target.author?.url_token || '',

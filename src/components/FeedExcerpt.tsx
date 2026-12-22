@@ -57,7 +57,9 @@ export const FeedExcerpt: React.FC<{
   html?: string | React.ReactNode;
   contentArray?: readonly ZhihuContentSegment[];
   numberOfLines?: number;
-}> = React.memo(({ html, contentArray, numberOfLines = 3 }) => {
+  /** Opens the first line, for example with who wrote it. */
+  prefix?: React.ReactNode;
+}> = React.memo(({ html, contentArray, numberOfLines = 3, prefix }) => {
   const router = useRouter();
   const colorScheme = useColorScheme();
   const surfaceColor = Colors[colorScheme].backgroundSecondary;
@@ -105,6 +107,7 @@ export const FeedExcerpt: React.FC<{
             style={{ lineHeight: 27 }}
             numberOfLines={limitLines}
           >
+            {prefix}
             {parsed.text}
           </Text>
         ) : (
@@ -114,6 +117,7 @@ export const FeedExcerpt: React.FC<{
             style={{ lineHeight: 27 }}
             numberOfLines={limitLines}
           >
+            {prefix}
             {parsed.text}
           </Text>
         )

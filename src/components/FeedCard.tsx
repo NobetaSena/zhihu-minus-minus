@@ -1,9 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, View as RNView, type ViewInstance } from 'react-native';
+import {
+  Text as NativeText,
+  Platform,
+  View as RNView,
+  type ViewInstance,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import { hasAuthenticationCookie } from '@/api/client';
-import { type FeedItem, getVoteSuccessMessage, voteContent } from '@/api/zhihu';
+import {
+  type FeedAuthor,
+  type FeedItem,
+  getVoteSuccessMessage,
+  voteContent,
+} from '@/api/zhihu';
 import {
   FeedCardActionRow,
   FeedTextTarget,
@@ -198,6 +208,10 @@ function areFeedCardPropsEqual(
     previousItem.voted === nextItem.voted &&
     previousItem.answerType === nextItem.answerType &&
     previousItem.contentNeedTruncated === nextItem.contentNeedTruncated &&
+    previousItem.actor?.id === nextItem.actor?.id &&
+    previousItem.actor?.url_token === nextItem.actor?.url_token &&
+    previousItem.actor?.name === nextItem.actor?.name &&
+    previousItem.actor?.avatar === nextItem.actor?.avatar &&
     previousItem.author.id === nextItem.author.id &&
     previousItem.author.url_token === nextItem.author.url_token &&
     previousItem.author.name === nextItem.author.name &&
@@ -248,6 +262,7 @@ const FeedCardComponent = ({
   const isGuest = !cookies;
   const surface = useContentCardSurface({ radius: 12, gap: 8 });
   const selected = usePaneSelection(item.type, item.id);
+  const nameColor = useThemeColor({}, 'text');
   const selectionColor = useThemeColor({}, 'primaryTransparent');
 
   const [voted, setVoted] = useState(item.voted || 0);
@@ -283,16 +298,41 @@ const FeedCardComponent = ({
   );
   const authorId = item.author.url_token || item.author.id;
   const authorLabel = item.hideAuthor ? item.actionText : item.author.name;
-  const openAuthor = () =>
+  const openMember = (member: FeedAuthor) =>
     router.push({
       pathname: '/user/[id]',
       params: {
-        id: authorId,
-        avatar: item.author.avatar,
-        name: item.author.name,
-        ...(item.author.headline ? { headline: item.author.headline } : {}),
+        id: member.url_token || member.id,
+        avatar: member.avatar,
+        name: member.name,
+        ...(member.headline ? { headline: member.headline } : {}),
       },
     });
+  const openAuthor = () => openMember(item.author);
+  // One person per card gets a picture: whoever brought it into the feed. The
+  // writer of something they only liked is named where the excerpt starts.
+  const actor = textOnly ? undefined : item.actor;
+  const actorAvatarSource = useMemo(
+    () => (actor ? getCachedImageSource(actor.avatar) : undefined),
+    [actor],
+  );
+  const excerptPrefix =
+    actor && !item.hideAuthor ? (
+      <NativeText
+        accessibilityRole={authorId ? 'link' : undefined}
+        style={{ color: nameColor, fontWeight: '600' }}
+        onPress={
+          authorId
+            ? (event) => {
+                event.stopPropagation();
+                openAuthor();
+              }
+            : undefined
+        }
+      >
+        {item.author.name}：
+      </NativeText>
+    ) : undefined;
   const isAuthenticated = hasAuthenticationCookie(cookies);
 
   useEffect(() => {
@@ -586,6 +626,29 @@ const FeedCardComponent = ({
               <Text type="caption">{authorLabel}</Text>
             ) : null}
           </RNView>
+        ) : actor ? (
+          <BouncyButton
+            accessibilityRole="link"
+            accessibilityLabel={`查看${actor.name}的主页`}
+            onPress={() => openMember(actor)}
+            className="flex-row items-center mb-2"
+          >
+            <Animated.Image
+              fadeDuration={0}
+              source={actorAvatarSource}
+              className="w-[22px] h-[22px] rounded-full"
+            />
+            <Text
+              className="ml-2 shrink font-semibold"
+              style={{ fontSize: 13 }}
+              numberOfLines={1}
+            >
+              {actor.name}
+            </Text>
+            <Text type="secondary" className="ml-1.5" style={{ fontSize: 13 }}>
+              {item.actionText?.slice(actor.name.length).trim()}
+            </Text>
+          </BouncyButton>
         ) : item.actionText && item.hideAuthor && authorId ? (
           <BouncyButton
             accessibilityRole="link"
@@ -609,7 +672,7 @@ const FeedCardComponent = ({
         ) : null}
 
         {/* 热区1：点击作者头像/姓名 -> 用户页 */}
-        {textOnly || item.hideAuthor ? null : (
+        {textOnly || item.hideAuthor || actor ? null : (
           <BouncyButton
             disabled={!authorId}
             onPress={openAuthor}
@@ -711,9 +774,12 @@ const FeedCardComponent = ({
           <View className="flex-row mt-1 bg-transparent">
             <View className="flex-1 bg-transparent">
               {isPinType && Array.isArray(item.content) ? (
-                <FeedExcerpt contentArray={item.content} />
+                <FeedExcerpt
+                  contentArray={item.content}
+                  prefix={excerptPrefix}
+                />
               ) : item.excerpt ? (
-                <FeedExcerpt html={item.excerpt} />
+                <FeedExcerpt html={item.excerpt} prefix={excerptPrefix} />
               ) : null}
             </View>
             {item.image && (

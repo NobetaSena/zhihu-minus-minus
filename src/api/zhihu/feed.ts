@@ -309,6 +309,8 @@ export interface FeedItem {
   title: ReactNode;
   questionId?: string;
   actionText?: string;
+  /** Who did it, when `actionText` opens with their name. */
+  actor?: FeedAuthor;
   /** Skip the author row when the action line already names the author. */
   hideAuthor?: boolean;
   author: FeedAuthor;

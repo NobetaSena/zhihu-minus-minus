@@ -1116,3 +1116,49 @@ test.each([
     );
   },
 );
+
+test('a followed person is shown with a picture, and the writer in the excerpt', async () => {
+  const actor = {
+    id: 'actor',
+    url_token: 'actor-token',
+    name: 'invalid s',
+    avatar: 'https://example.test/actor.jpg',
+  };
+  const liked: FeedItem = {
+    ...baseItem,
+    actor,
+    actionText: 'invalid s 赞同了回答 · 7小时前',
+    excerpt: '合成摘要',
+  };
+  const host = await render(<FeedCard item={liked} />);
+  expect(host.getByText('invalid s')).toBeTruthy();
+  expect(host.getByText('赞同了回答 · 7小时前')).toBeTruthy();
+  const pictures = host.container
+    .queryAll((node) => node.type === 'Image')
+    .map((node) => node.props.source?.uri);
+  expect(pictures).toEqual([actor.avatar]);
+
+  await fireEvent.press(
+    host.getByRole('link', { name: '查看invalid s的主页' }),
+  );
+  expect(mockPush).toHaveBeenLastCalledWith({
+    pathname: '/user/[id]',
+    params: { id: 'actor-token', avatar: actor.avatar, name: 'invalid s' },
+  });
+  await fireEvent.press(host.getByText('合成作者：'), {
+    stopPropagation: jest.fn(),
+  });
+  expect(mockPush).toHaveBeenLastCalledWith({
+    pathname: '/user/[id]',
+    params: { id: 'author', avatar: '', name: '合成作者' },
+  });
+
+  // Their own post needs no second name.
+  await host.rerender(
+    <FeedCard
+      item={{ ...liked, hideAuthor: true, actionText: 'invalid s 发布了想法' }}
+    />,
+  );
+  expect(host.getByText('发布了想法')).toBeTruthy();
+  expect(host.queryByText('合成作者：')).toBeNull();
+});
