@@ -1,0 +1,42 @@
+export const PULL_INDICATOR_SIZE = 24;
+/** The part of the ring that is coloured while loading. */
+export const PULL_ARC = 0.25;
+/** How far the ring turns with the finger before letting go refreshes. */
+const PULL_TURN = 270;
+
+export interface PullIndicatorState {
+  /** Coloured share of the ring, 0 to PULL_ARC. */
+  arc: number;
+  opacity: number;
+  rotation: number;
+  scale: number;
+  /** From the resting top edge of the list, to sit mid-gap. */
+  translateY: number;
+}
+
+/**
+ * The ring for a list pulled down by `distance`. Letting go past `threshold`
+ * starts the refresh with the arc and the angle it already has, so nothing
+ * jumps; `spin` then keeps turning it.
+ */
+export function getPullIndicatorState(
+  distance: number,
+  threshold: number,
+  refreshing: boolean,
+  spin: number,
+): PullIndicatorState {
+  'worklet';
+  const pulled = Math.min(1, Math.max(0, distance / threshold));
+  const progress = refreshing ? 1 : pulled;
+  return {
+    arc: PULL_ARC * progress,
+    // Hidden until the gap is tall enough to hold the ring.
+    opacity: Math.min(
+      progress,
+      Math.min(1, Math.max(0, distance) / PULL_INDICATOR_SIZE),
+    ),
+    rotation: progress * PULL_TURN + spin,
+    scale: 0.8 + progress * 0.2,
+    translateY: (Math.max(0, distance) - PULL_INDICATOR_SIZE) / 2,
+  };
+}
