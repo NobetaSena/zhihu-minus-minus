@@ -2,6 +2,7 @@ package com.zhihuminus.navigationbar
 
 import android.graphics.Color
 import android.os.Build
+import android.view.WindowInsetsController
 import androidx.core.view.WindowInsetsControllerCompat
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
@@ -15,7 +16,14 @@ class NavigationBarModule : Module() {
     // created. The activity survives a theme change, so it has to be told.
     AsyncFunction("setDark") { dark: Boolean ->
       appContext.currentActivity?.window?.let { window ->
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = !dark
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          // Not through AndroidX, which sets the older view flags: Android ignores
+          // those once React Native's status bar has used this controller.
+          val light = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+          window.insetsController?.setSystemBarsAppearance(if (dark) 0 else light, light)
+        } else {
+          WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = !dark
+        }
         if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.Q) {
           // The same colors as React Native. Later versions draw their own scrim.
           @Suppress("DEPRECATION")
