@@ -119,7 +119,13 @@ export const NotificationItem = React.memo(function NotificationItem({
 });
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', marginHorizontal: 6, padding: 16 },
+  row: {
+    flexDirection: 'row',
+    marginHorizontal: 6,
+    padding: 16,
+    // The button rounds itself by default, which would notch the card's sides.
+    borderRadius: 0,
+  },
   first: { borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   last: { borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
   unread: { width: 8, height: 8, borderRadius: 4, marginLeft: 6 },

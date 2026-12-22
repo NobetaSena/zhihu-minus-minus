@@ -77,10 +77,20 @@ const reply: ZhihuNotificationItem = {
   },
 };
 
+const clients: QueryClient[] = [];
+// Avatars and stickers are kept for a day; their timers would hold Jest open.
+afterEach(() => {
+  for (const client of clients.splice(0)) client.clear();
+});
+
 function mount() {
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { gcTime: Infinity },
+    },
   });
+  clients.push(client);
   return render(
     <QueryClientProvider client={client}>
       <NotificationScreen />

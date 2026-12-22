@@ -15,11 +15,12 @@ const BADGES: Record<
   {
     icon: ActionIconName;
     color: 'primary' | 'danger' | 'success' | 'warning';
-    foreground: 'onPrimary' | 'onDanger' | 'onSuccess' | 'onWarning';
+    foreground?: 'onPrimary' | 'onSuccess' | 'onWarning';
   }
 > = {
   vote: { icon: 'vote-up-active', color: 'primary', foreground: 'onPrimary' },
-  like: { icon: 'heart', color: 'danger', foreground: 'onDanger' },
+  // White on red is 3.3:1: too low for text, enough for a symbol.
+  like: { icon: 'heart', color: 'danger' },
   comment: {
     icon: 'comment-bubble',
     color: 'primary',
@@ -47,7 +48,8 @@ function useActorAvatar(actor: ZhihuNotificationActor | undefined) {
 function KindBadge({ kind }: { kind: keyof typeof BADGES }) {
   const { icon, color, foreground } = BADGES[kind];
   const background = useThemeColor({}, color);
-  const iconColor = useThemeColor({}, foreground);
+  const onColor = useThemeColor({}, foreground ?? 'onPrimary');
+  const iconColor = foreground ? onColor : '#ffffff';
   const ring = useThemeColor({}, 'surface');
   return (
     <View
