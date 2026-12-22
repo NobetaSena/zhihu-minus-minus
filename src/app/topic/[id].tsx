@@ -5,6 +5,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getContentCollectionMetadata } from '@/api/zhihu/contentCollection';
 import type { FeedItem } from '@/api/zhihu/feed';
 import {
   followTopic,
@@ -607,6 +608,7 @@ function parseTopicFeedItem(item: ZhihuTopicFeedItem): TopicListEntry | null {
       image: image ?? null,
       voteCount: getContentVoteCount(appType, target) ?? 0,
       commentCount: target.comment_count || 0,
+      ...getContentCollectionMetadata(target),
       voted: getContentVoteState(appType, target) ?? 0,
       type: appType,
     },

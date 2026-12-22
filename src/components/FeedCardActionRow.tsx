@@ -168,7 +168,7 @@ export function FeedCardActionRow({
           >
             <CommentBubbleIcon size={16} color={secondaryColor} />
             <Text type="secondary" className="ml-1 text-xs font-semibold">
-              {commentCount > 0 ? commentCount : '0'}
+              {formatCount(commentCount)}
             </Text>
           </BouncyButton>
         </>

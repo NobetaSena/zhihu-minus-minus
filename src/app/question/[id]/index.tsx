@@ -272,7 +272,7 @@ const QuestionAnswerCard = React.memo(function QuestionAnswerCard({
         >
           <CommentBubbleIcon size={16} color={secondaryColor} />
           <Text type="secondary" className="ml-1 text-xs font-semibold">
-            {item.comment_count}
+            {formatCount(item.comment_count)}
           </Text>
         </ContentActionButton>
         <MoreActionsButton
@@ -712,7 +712,7 @@ export default function QuestionDetail() {
                     type="secondary"
                     style={{ fontSize: 13, lineHeight: 20 }}
                   >
-                    {question?.comment_count || 0} 评论
+                    {formatCount(question?.comment_count)} 评论
                   </Text>
                 </ContentActionButton>
                 <View className="flex-1" />
