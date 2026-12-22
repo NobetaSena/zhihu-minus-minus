@@ -24,11 +24,21 @@ import { useAnswerDetailQuery } from '@/hooks/useAnswerDetailQuery';
 import { useAnswerReadSession } from '@/hooks/useAnswerDetailRead';
 import { useAnswerHeaderState } from '@/hooks/useAnswerHeaderState';
 import { useAnswerPagerSource } from '@/hooks/useAnswerPagerSource';
+import { useAnswerPageVisit } from '@/hooks/useAnswerPageVisit';
 import { useNeighborAnswerPrefetch } from '@/hooks/useNeighborAnswerPrefetch';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { getAnswerReadingContext } from '@/utils/answerReadingContext';
 
 export default function AnswerScreen() {
+  const { id, pagedId } = useLocalSearchParams<{
+    id: string;
+    pagedId?: string;
+  }>();
+  const visit = useAnswerPageVisit(id, pagedId);
+  return <AnswerPager key={visit} />;
+}
+
+function AnswerPager() {
   const params = useLocalSearchParams<{
     id: string;
     title?: string;
@@ -72,7 +82,12 @@ function AnswerDetailScreen() {
   const navigation =
     useNavigation<
       NativeStackNavigationProp<{
-        'answer/[id]': { id: string; questionId?: string; title?: string };
+        'answer/[id]': {
+          id: string;
+          pagedId?: string;
+          questionId?: string;
+          title?: string;
+        };
       }>
     >();
 
@@ -336,9 +351,10 @@ function AnswerDetailScreen() {
     if (answerId !== currentId)
       navigation.setParams(
         isQuestionSource
-          ? { id: answerId }
+          ? { id: answerId, pagedId: answerId }
           : {
               id: answerId,
+              pagedId: answerId,
               questionId: questionIdsByAnswer.get(answerId),
               title: undefined,
             },

@@ -61,6 +61,7 @@ interface HeaderMenuProps {
 }
 
 let mockParams: {
+  pagedId?: string;
   id: string;
   questionId?: string;
   sortBy: string;
@@ -570,7 +571,10 @@ describe('answer pager list transitions', () => {
       await startDrag();
       await selectPage(2);
       expect(mockAnswerProps.get('99')?.isFocused).toBe(true);
-      expect(mockSetParams).toHaveBeenLastCalledWith({ id: '99' });
+      expect(mockSetParams).toHaveBeenLastCalledWith({
+        id: '99',
+        pagedId: '99',
+      });
     },
   );
 
@@ -592,7 +596,7 @@ describe('answer pager list transitions', () => {
     await startDrag();
     await selectPage(1);
     expect(mockAnswerProps.get('42')?.isFocused).toBe(true);
-    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '42' });
+    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '42', pagedId: '42' });
   });
 
   it('recovers when the first answer moves beyond the natively mounted pages', async () => {
@@ -712,7 +716,7 @@ describe('answer pager list transitions', () => {
     await startDrag();
     await selectPage(1);
     expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
-    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11' });
+    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11', pagedId: '11' });
   });
 
   it('allows a new selection without dragging after an append that produces no same-position callback', async () => {
@@ -748,7 +752,7 @@ describe('answer pager list transitions', () => {
     await selectPage(1);
     expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
     await selectPage(2);
-    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11' });
+    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11', pagedId: '11' });
   });
 
   it('uses the settled native position before applying a list when idle precedes the selected callback', async () => {
@@ -762,7 +766,7 @@ describe('answer pager list transitions', () => {
     await scrollState('idle');
     expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
     expect(mockSetPage).toHaveBeenLastCalledWith(2);
-    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11' });
+    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11', pagedId: '11' });
     await selectPage(1, gesturePager);
     expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
   });
@@ -812,7 +816,7 @@ describe('answer pager list transitions', () => {
     await scrollPage(1, 0);
     await scrollState('idle');
     expect(mockAnswerProps.get('42')?.isFocused).toBe(true);
-    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '42' });
+    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '42', pagedId: '42' });
   });
 
   it('accepts real animated scroll movement without dragging or a selected callback', async () => {
@@ -1393,11 +1397,18 @@ test('keeps profile navigation across questions and passes its source to both re
   expect(mockRouter.push).toHaveBeenLastCalledWith('/question/8');
   expect(mockSetParams).toHaveBeenLastCalledWith({
     id: '11',
+    pagedId: '11',
     questionId: '8',
     title: undefined,
   });
   const mounts = mockPagerMounts;
-  mockParams = { ...mockParams, id: '11', questionId: '8', title: undefined };
+  mockParams = {
+    ...mockParams,
+    id: '11',
+    pagedId: '11',
+    questionId: '8',
+    title: undefined,
+  };
   await host.rerender(React.createElement(AnswerDetailScreen));
   expect(mockPagerMounts).toBe(mounts);
   expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
@@ -1422,6 +1433,23 @@ test('keeps profile navigation across questions and passes its source to both re
   await host.unmount();
 });
 
+test('a link opened over the page replaces the answer the reader paged to', async () => {
+  mockParams = { id: '42', questionId: '7', sortBy: 'default' };
+  setList(['42', '11']);
+  const page = await render(React.createElement(AnswerDetailScreen));
+  await selectPage(1);
+  mockParams = { ...mockParams, id: '11', pagedId: '11' };
+  await page.rerender(React.createElement(AnswerDetailScreen));
+  expect(mockPagerMounts).toBe(1);
+
+  mockParams = { id: '99', sortBy: 'default' };
+  setList(['99']);
+  await page.rerender(React.createElement(AnswerDetailScreen));
+  expect(mockPagerMounts).toBe(2);
+  expect(renderedAnswerIds()).toEqual(['99']);
+  expect(mockAnswerProps.get('99')?.isFocused).toBe(true);
+});
+
 test.each(['unknown', undefined])(
   'uses the question metadata while a swiped answer is loading for %s origin',
   async (answerScene) => {
@@ -1437,7 +1465,7 @@ test.each(['unknown', undefined])(
 
     await selectPage(1);
     expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
-    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11' });
+    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11', pagedId: '11' });
     expect(mockHeaderProps.title).toBe('合成问题');
     await act(() => mockHeaderProps.onTitlePress?.());
     expect(mockRouter.push).toHaveBeenLastCalledWith('/question/7');
@@ -1486,7 +1514,7 @@ test.each([false, true])(
     await startDrag();
     await selectPage(1);
     expect(mockAnswerProps.get('11')?.isFocused).toBe(true);
-    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11' });
+    expect(mockSetParams).toHaveBeenLastCalledWith({ id: '11', pagedId: '11' });
   },
 );
 
