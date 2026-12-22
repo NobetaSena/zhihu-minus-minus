@@ -13,6 +13,7 @@ import {
   type VoteContentType,
   voteContent,
 } from '@/api/zhihu/voters';
+import { usePendingVote } from '@/hooks/usePendingVote';
 import { updateContentInteractionCaches } from '@/utils/contentCache';
 import { showToast } from '@/utils/toast';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
@@ -28,6 +29,7 @@ export const DownvoteButton = ({
   type = 'answers',
   variant = 'default',
   onVoteChange,
+  pendingVote,
   onPendingChange,
 }: {
   id: string | number;
@@ -36,7 +38,8 @@ export const DownvoteButton = ({
   type?: VoteContentType;
   variant?: 'default' | 'ghost' | 'minimal' | 'segmented';
   onVoteChange?: (voted: number, count?: number) => void;
-  /** 请求发出时给出预期结果，结束后给出 null。 */
+  /** 和赞同按钮放在一起时共用的等待状态，见 usePendingVote。 */
+  pendingVote?: number;
   onPendingChange?: (voted: number | null) => void;
 }) => {
   const [voted, setVoted] = useState(initialVoted);
@@ -44,8 +47,9 @@ export const DownvoteButton = ({
   const currentIdentityRef = useRef(identity);
   currentIdentityRef.current = identity;
   const pendingTargetsRef = useRef(new Set<string>());
-  const [pendingIdentity, setPendingIdentity] = useState<string | null>(null);
-  const loading = pendingIdentity === identity;
+  const own = usePendingVote(type, id);
+  const expectedVote = pendingVote ?? own.pendingVote;
+  const loading = expectedVote !== undefined;
   const queryClient = useQueryClient();
   const scale = useSharedValue(1);
   const primaryColor = useThemeColor({}, 'primary');
@@ -63,7 +67,7 @@ export const DownvoteButton = ({
 
   const isDownvoted = voted === -1;
   // 等待期间先显示预期结果，失败后自动退回，同 LikeButton。
-  const shownDownvoted = loading ? !isDownvoted : isDownvoted;
+  const shownDownvoted = (expectedVote ?? voted) === -1;
   const themeForegroundColor =
     variant === 'default'
       ? shownDownvoted
@@ -79,7 +83,7 @@ export const DownvoteButton = ({
   }));
 
   const handlePress = async () => {
-    if (pendingTargetsRef.current.has(identity)) return;
+    if (loading || pendingTargetsRef.current.has(identity)) return;
     pendingTargetsRef.current.add(identity);
 
     scale.value = withSequence(
@@ -89,7 +93,7 @@ export const DownvoteButton = ({
 
     const nextVoted = isDownvoted ? 0 : -1;
 
-    setPendingIdentity(identity);
+    own.onPendingChange(nextVoted);
     onPendingChange?.(nextVoted);
     try {
       const voteType = nextVoted === -1 ? 'down' : 'neutral';
@@ -119,8 +123,8 @@ export const DownvoteButton = ({
       showToast(getZhihuErrorMessage(err));
     } finally {
       pendingTargetsRef.current.delete(identity);
-      setPendingIdentity((current) => (current === identity ? null : current));
-      if (currentIdentityRef.current === identity) onPendingChange?.(null);
+      own.onPendingChange(null);
+      onPendingChange?.(null);
     }
   };
 

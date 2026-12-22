@@ -257,8 +257,8 @@ const FeedCardComponent = ({
   const titleSource = useTitleTransitionSource(identity);
   const currentIdentityRef = useRef(identity);
   currentIdentityRef.current = identity;
-  const [pendingVotes, setPendingVotes] = useState<ReadonlySet<string>>(
-    () => new Set(),
+  const [pendingVotes, setPendingVotes] = useState<ReadonlyMap<string, number>>(
+    () => new Map(),
   );
   const pendingVotesRef = useRef(pendingVotes);
 
@@ -459,9 +459,12 @@ const FeedCardComponent = ({
       pendingVotesRef.current.has(identity)
     )
       return;
-    pendingVotesRef.current = new Set(pendingVotesRef.current).add(identity);
-    setPendingVotes(pendingVotesRef.current);
     const nextVoted = voted === 1 ? 0 : 1;
+    pendingVotesRef.current = new Map(pendingVotesRef.current).set(
+      identity,
+      nextVoted,
+    );
+    setPendingVotes(pendingVotesRef.current);
     try {
       const voteType =
         item.type === 'pins'
@@ -494,7 +497,7 @@ const FeedCardComponent = ({
       if (session === getAuthSessionVersion())
         showToast(getZhihuErrorMessage(error));
     } finally {
-      const remaining = new Set(pendingVotesRef.current);
+      const remaining = new Map(pendingVotesRef.current);
       remaining.delete(identity);
       pendingVotesRef.current = remaining;
       setPendingVotes(remaining);
@@ -737,6 +740,7 @@ const FeedCardComponent = ({
           voteAction={{
             onPress: toggleVote,
             pending: pendingVotes.has(identity),
+            target: pendingVotes.get(identity),
           }}
           onComments={openComments}
           onMore={() => setMenuVisible(true)}

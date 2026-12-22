@@ -404,7 +404,10 @@ test.each([false, true])(
     const label = (light: boolean) => (light ? '赞同 10' : 'vote:0/10');
     await fireEvent.press(host.getByText(label(textOnly)));
     await act(() => useSettingsStore.setState({ performanceMode: !textOnly }));
-    await fireEvent.press(host.getByText(label(!textOnly)));
+    // The text row already shows the vote it waits for.
+    await fireEvent.press(
+      host.getByText(textOnly ? label(false) : '已赞同 11'),
+    );
     await fireEvent(host.getByText('合成原卡片'), 'longPress');
     await fireEvent.press(host.getByText('赞同'));
     expect(voteContent).toHaveBeenCalledTimes(1);

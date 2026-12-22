@@ -10,6 +10,7 @@ import { DownvoteButton } from '@/components/DownvoteButton';
 import { LikeButton, type VoteAction } from '@/components/LikeButton';
 import { MoreActionsButton } from '@/components/MoreActionsButton';
 import { Text, useThemeColor, View } from '@/components/Themed';
+import { getExpectedVote, usePendingVote } from '@/hooks/usePendingVote';
 import { useStableCallback } from '@/hooks/useStableCallback';
 
 /** The row itself is pressable. Each inline action owns its touch and accessibility target. */
@@ -87,6 +88,7 @@ export function FeedCardActionRow({
 }: FeedCardActionRowProps) {
   const secondaryColor = useThemeColor({}, 'textSecondary');
   const openMore = useStableCallback(onMore);
+  const pending = usePendingVote(engagementType ?? '', id);
   const collection =
     engagementType === 'answers' || engagementType === 'articles' ? (
       <CollectionButton
@@ -98,6 +100,8 @@ export function FeedCardActionRow({
       />
     ) : null;
   if (textOnly && voteAction) {
+    const shownUpvoted = getExpectedVote(voted, voteAction) === 1;
+    const shownCount = voteCount + Number(shownUpvoted) - Number(voted === 1);
     return (
       <View className="flex-row flex-wrap items-center gap-x-3 bg-transparent">
         {engagementType && (
@@ -114,7 +118,7 @@ export function FeedCardActionRow({
               onPress={voteAction.onPress}
             >
               <Text type="caption">
-                {voted === 1 ? '已赞同' : '赞同'} {voteCount}
+                {shownUpvoted ? '已赞同' : '赞同'} {shownCount}
               </Text>
             </FeedTextTarget>
             {collection}
@@ -148,6 +152,7 @@ export function FeedCardActionRow({
             variant="ghost"
             onVoteChange={onVoteChange}
             voteAction={voteAction}
+            {...pending}
           />
           {showDownvote && engagementType === 'answers' ? (
             <View className="ml-2 bg-transparent">
@@ -156,6 +161,7 @@ export function FeedCardActionRow({
                 voted={voted}
                 type={engagementType}
                 variant="ghost"
+                {...pending}
               />
             </View>
           ) : null}

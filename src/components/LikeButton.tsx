@@ -14,6 +14,7 @@ import {
   type VoteContentType,
   voteContent,
 } from '@/api/zhihu';
+import { getExpectedVote, usePendingVote } from '@/hooks/usePendingVote';
 import { updateContentInteractionCaches } from '@/utils/contentCache';
 import { showToast } from '@/utils/toast';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
@@ -25,6 +26,8 @@ import { VoteTriangle } from './VoteTriangle';
 /** A parent can own the request when several controls vote on the same card. */
 export interface VoteAction {
   pending: boolean;
+  /** 等待中的那一票想改成什么，不填按切换赞同算。 */
+  target?: number;
   onPress: () => void;
 }
 
@@ -71,6 +74,7 @@ export const LikeButton = ({
   variant = 'default',
   allowCountShrink = false,
   onVoteChange,
+  pendingVote,
   onPendingChange,
   voteAction,
 }: {
@@ -81,7 +85,8 @@ export const LikeButton = ({
   variant?: 'default' | 'ghost' | 'minimal' | 'segmented';
   allowCountShrink?: boolean;
   onVoteChange?: (voted: number, count: number) => void;
-  /** 请求发出时给出预期结果，结束后给出 null。 */
+  /** 和反对按钮放在一起时共用的等待状态，见 usePendingVote。 */
+  pendingVote?: number;
   onPendingChange?: (voted: number | null) => void;
   voteAction?: VoteAction;
 }) => {
@@ -94,8 +99,9 @@ export const LikeButton = ({
   const currentIdentityRef = useRef(identity);
   currentIdentityRef.current = identity;
   const pendingTargetsRef = useRef(new Set<string>());
-  const [pendingIdentity, setPendingIdentity] = useState<string | null>(null);
-  const loading = voteAction?.pending ?? pendingIdentity === identity;
+  const own = usePendingVote(type, id);
+  const expectedVote = pendingVote ?? own.pendingVote;
+  const loading = voteAction?.pending ?? expectedVote !== undefined;
   const queryClient = useQueryClient();
   const scale = useSharedValue(1);
   const primaryColor = useThemeColor({}, 'primary');
@@ -124,7 +130,8 @@ export const LikeButton = ({
 
   const isUpvoted = voted === 1;
   // 等待期间先显示预期结果，动画才看得到；失败后等待状态清除，自动退回原样。
-  const shownUpvoted = loading ? !isUpvoted : isUpvoted;
+  const shownUpvoted =
+    (expectedVote ?? getExpectedVote(voted, voteAction)) === 1;
   const shownCount =
     typeof count === 'number'
       ? Math.max(0, count + Number(shownUpvoted) - Number(isUpvoted))
@@ -155,7 +162,7 @@ export const LikeButton = ({
 
     const nextVoted = isUpvoted ? 0 : 1;
 
-    setPendingIdentity(identity);
+    own.onPendingChange(nextVoted);
     onPendingChange?.(nextVoted);
     try {
       const voteType =
@@ -206,8 +213,8 @@ export const LikeButton = ({
       showToast(getZhihuErrorMessage(error));
     } finally {
       pendingTargetsRef.current.delete(identity);
-      setPendingIdentity((current) => (current === identity ? null : current));
-      if (currentIdentityRef.current === identity) onPendingChange?.(null);
+      own.onPendingChange(null);
+      onPendingChange?.(null);
     }
   };
 
@@ -216,7 +223,8 @@ export const LikeButton = ({
       hapticFeedback
       accessibilityRole="button"
       accessibilityLabel={
-        allowCountShrink
+        // 等待时数字还没确认，读屏只读已确认的。
+        allowCountShrink || loading
           ? `${isUpvoted ? '取消赞同' : '赞同'}，${count}`
           : undefined
       }
