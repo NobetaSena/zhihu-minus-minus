@@ -488,13 +488,10 @@ export function SearchContent({
     );
   };
 
-  return (
-    <View className="flex-1">
-      {isSearching && (
-        <SearchTabs selected={searchType} onSelect={setSearchType} />
-      )}
-
-      {isSearching && searchType === 'general' && (
+  // 跟着列表滚走，向下看结果时只留搜索框和类型标签。
+  const resultsHeader = (
+    <>
+      {searchType === 'general' && (
         <View
           className="flex-row items-center px-[15px] py-2"
           style={{
@@ -597,6 +594,31 @@ export function SearchContent({
           ) : null}
         </View>
       )}
+      {flattenedResults.length > 0 ? (
+        <View
+          className="flex-row items-center px-[15px] py-2"
+          style={{ backgroundColor }}
+        >
+          <Text
+            type="secondary"
+            className="text-xs flex-1 shrink"
+            numberOfLines={1}
+          >
+            “{submittedQuery}”的结果
+          </Text>
+          <Text type="tertiary" className="text-xs ml-3 shrink-0">
+            已加载 {flattenedResults.length} 条
+          </Text>
+        </View>
+      ) : null}
+    </>
+  );
+
+  return (
+    <View className="flex-1">
+      {isSearching && (
+        <SearchTabs selected={searchType} onSelect={setSearchType} />
+      )}
 
       <BottomSheet
         visible={filterSheetVisible}
@@ -657,24 +679,6 @@ export function SearchContent({
         </SheetScrollView>
       </BottomSheet>
 
-      {isSearching && flattenedResults.length > 0 ? (
-        <View
-          className="flex-row items-center px-[15px] py-2"
-          style={{ backgroundColor }}
-        >
-          <Text
-            type="secondary"
-            className="text-xs flex-1 shrink"
-            numberOfLines={1}
-          >
-            “{submittedQuery}”的结果
-          </Text>
-          <Text type="tertiary" className="text-xs ml-3 shrink-0">
-            已加载 {flattenedResults.length} 条
-          </Text>
-        </View>
-      ) : null}
-
       {!isSearching && query.length > 0 ? (
         <FlashList
           data={
@@ -694,6 +698,7 @@ export function SearchContent({
           data={displayedResults}
           extraData={collapsedRowProps}
           key={resultsScope}
+          ListHeaderComponent={resultsHeader}
           keyExtractor={(entry) =>
             isCollapsedGroup(entry) ? entry.groupKey : searchEntryKey(entry)
           }

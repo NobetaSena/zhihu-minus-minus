@@ -101,12 +101,14 @@ jest.mock('@shopify/flash-list', () => ({
     data,
     renderItem,
     keyExtractor,
+    ListHeaderComponent,
     ListEmptyComponent,
     ListFooterComponent,
   }: {
     data: unknown[];
     renderItem: (args: { item: unknown }) => ReactNode;
     keyExtractor: (item: unknown) => string;
+    ListHeaderComponent?: ReactNode;
     ListEmptyComponent?: ReactNode;
     ListFooterComponent?: ReactNode;
   }) =>
@@ -115,6 +117,7 @@ jest.mock('@shopify/flash-list', () => ({
       .createElement(
         jest.requireActual('react-native').View,
         null,
+        ListHeaderComponent,
         data.length
           ? data.map((item) =>
               jest
