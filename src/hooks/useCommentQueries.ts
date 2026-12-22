@@ -48,6 +48,11 @@ export function useCommentStickers(
       ),
     [comments, parentContent],
   );
+  return useStickerCatalogue(enabled);
+}
+
+/** The label-to-picture table, fetched once a day and only when needed. */
+export function useStickerCatalogue(enabled: boolean) {
   return useQuery({
     queryKey: ['comment-stickers', '1114161698310770688'],
     queryFn: ({ signal }) => getCommentStickers(signal),
