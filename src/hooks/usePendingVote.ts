@@ -1,3 +1,4 @@
+import { notifyManager } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { VoteAction } from '@/components/LikeButton';
 
@@ -11,10 +12,16 @@ export function usePendingVote(type: string, id: string | number) {
   return {
     pendingVote: pending[key] as number | undefined,
     /** 请求发出时给出预期结果，结束后给出 null。 */
-    onPendingChange: (voted: number | null) =>
-      setPending(({ [key]: _, ...others }) =>
-        voted === null ? others : { ...others, [key]: voted },
-      ),
+    onPendingChange: (voted: number | null) => {
+      if (voted !== null) {
+        setPending((current) => ({ ...current, [key]: voted }));
+        return;
+      }
+      // 缓存里的新结果要晚一拍才通知到列表。排在它后面再清，否则会先闪回旧的那一票。
+      notifyManager.schedule(() =>
+        setPending(({ [key]: _, ...others }) => others),
+      );
+    },
   };
 }
 

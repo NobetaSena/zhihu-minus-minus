@@ -367,7 +367,7 @@ test('a vote shows at once and is taken back when the request fails', async () =
   expect(host.getAllByRole('button')[0]).not.toBeSelected();
 
   await act(async () => fail(new Error('合成失败')));
-  expect(host.getByText('10')).toBeTruthy();
+  await waitFor(() => expect(host.getByText('10')).toBeTruthy());
   expect(capsule).toHaveStyle({ backgroundColor: 'transparent' });
   expect(host.getAllByRole('button')[0]).not.toBeBusy();
   expect(onVoteChange).not.toHaveBeenCalled();

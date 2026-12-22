@@ -9,7 +9,10 @@ jest.mock('../src/api/zhihu/voters', () => ({
   voteContent: (...args: unknown[]) =>
     jest.requireMock('../src/api/zhihu').voteContent(...args),
 }));
-jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }));
+jest.mock('@tanstack/react-query', () => ({
+  notifyManager: { schedule: (callback: () => void) => callback() },
+  useQueryClient: () => ({}),
+}));
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
