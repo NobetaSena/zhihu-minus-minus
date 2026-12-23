@@ -531,6 +531,7 @@ function NativeParagraph(props: BlockViewProps) {
           lineHeight,
           paragraphSpacing: 0,
           continuesEmptyParagraph: followsEmptyParagraph,
+          startsContent: false,
           enableSegmentTap: showSegmentHighlights,
         },
       ),
