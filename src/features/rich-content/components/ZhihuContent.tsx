@@ -335,6 +335,7 @@ export const ZhihuContent: React.FC<ZhihuContentProps> = React.memo(
     onFirstContentLayout,
     onLayoutReady,
     initialContentWidth,
+    showFirstBlockAtOnce,
     fontSizeScale: fontSizeOverride,
     lineHeightScale: lineHeightOverride,
     typographyOptions,
@@ -817,6 +818,7 @@ export const ZhihuContent: React.FC<ZhihuContentProps> = React.memo(
             onFirstContentLayout={onFirstContentLayout}
             onLayoutReady={onLayoutReady}
             initialContentWidth={initialContentWidth}
+            showFirstBlockAtOnce={showFirstBlockAtOnce}
           />
         ) : (
           renderWebViewContent()

@@ -80,6 +80,9 @@ import { getAnswerEndorsementsKey } from '@/utils/answerEndorsements';
 import { formatDate } from '@/utils/date';
 import { getZhihuErrorMessage, getZhihuErrorStatus } from '@/utils/zhihuError';
 
+/** 正文左右边距，和标题、作者的 px-5 对齐（NativeWind 在手机上 1rem = 14）。 */
+const BODY_PADDING = 17.5;
+
 export interface AnswerEndorsementSource {
   answerId: string;
   sessionVersion: number;
@@ -227,6 +230,8 @@ export const AnswerDetailView = ({
   );
   const waitForNativeLayout =
     richContentRenderer === 'native-v2' && isRichTextNativeAvailable();
+  // iOS 没有验证过，仍等排版完成再淡入。
+  const showBodyAtOnce = Platform.OS === 'android' && waitForNativeLayout;
   const shouldRenderBody =
     isFocused || hasBeenFocused || (isPreloading && Boolean(answer));
   const contentLayoutSource = React.useMemo(
@@ -702,7 +707,11 @@ export const AnswerDetailView = ({
                 </BouncyButton>
               </View>
             ) : (
-              <View className="px-5 pb-2 bg-transparent">
+              <View
+                testID="answer-body-container"
+                className="pb-2 bg-transparent"
+                style={{ paddingHorizontal: BODY_PADDING }}
+              >
                 <AnswerEndorsements
                   endorsements={endorsements}
                   enabled={isFocused}
@@ -713,7 +722,11 @@ export const AnswerDetailView = ({
                   enabled={isFocused && Boolean(answer)}
                   voteCount={answer?.voteup_count}
                 />
-                <InitialContentReveal key={id} ready={contentReadable}>
+                <InitialContentReveal
+                  key={id}
+                  ready={contentReadable}
+                  immediate={showBodyAtOnce}
+                >
                   <ZhihuContent
                     selectable={isFocused}
                     suppressDoubleTapSelection={isDoubleTapEnabled}
@@ -724,6 +737,8 @@ export const AnswerDetailView = ({
                     type="answer"
                     onRefresh={refetch}
                     renderPlaceholder={renderContentPlaceholder}
+                    initialContentWidth={dimensions.width - BODY_PADDING * 2}
+                    showFirstBlockAtOnce={showBodyAtOnce}
                     progressive
                     canExpandProgressiveTail={tail.canExpandProgressiveTail}
                     pauseProgressiveTail={!isFocused}
