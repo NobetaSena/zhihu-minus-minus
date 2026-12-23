@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { getAnswer } from '@/api/zhihu';
+import { type AnswerDetail, getAnswer } from '@/api/zhihu';
 import {
   getNeighborAnswerIds,
   RICH_CONTENT_STALE_TIME,
 } from '@/features/rich-content';
+import { keepImageUrls } from '@/utils/keepImageUrls';
 import { useActiveScreen } from './useActiveScreen';
 
 /** At most two neighboring bodies are fetched; abandoned preloads are cancelled. */
@@ -42,7 +43,11 @@ export function useNeighborAnswerPrefetch(
       if (!id || pending.current.has(id)) continue;
       const preload = client.prefetchQuery({
         queryKey: ['answer-detail', id],
-        queryFn: ({ signal }) => getAnswer(id, undefined, { signal }),
+        queryFn: async ({ signal }) =>
+          keepImageUrls(
+            client.getQueryData<AnswerDetail>(['answer-detail', id]),
+            await getAnswer(id, undefined, { signal }),
+          ),
         staleTime: RICH_CONTENT_STALE_TIME,
         gcTime: 2 * 60 * 1000,
       });

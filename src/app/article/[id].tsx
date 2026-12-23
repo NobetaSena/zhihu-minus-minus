@@ -86,6 +86,7 @@ import {
 } from '@/utils/contentDetailPreview';
 import { formatDate } from '@/utils/date';
 import { getCachedImageSource } from '@/utils/imageSource';
+import { keepImageUrls } from '@/utils/keepImageUrls';
 import { shouldRetryQuery } from '@/utils/query';
 
 const ARTICLE_ACTION_BAR_OFFSET = 10;
@@ -159,7 +160,13 @@ export default function ArticleDetail() {
     refetch: refetchZhihu,
   } = useQuery({
     queryKey: ['zhihu-article', id],
-    queryFn: () => getArticle(id as string),
+    queryFn: async () => {
+      const article = await getArticle(id as string);
+      return keepImageUrls(
+        queryClient.getQueryData<typeof article>(['zhihu-article', id]),
+        article,
+      );
+    },
     enabled: source !== 'daily',
     staleTime: RICH_CONTENT_STALE_TIME,
     retry: shouldRetryQuery,
