@@ -79,7 +79,6 @@ export default function CommentScreen() {
   const _insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const useGlass = useIsLiquidGlassActive();
-  const surfaceColor = Colors[colorScheme].surface;
   const tintColor = useThemeColor({}, 'link');
   const { width: paneWidth } = usePaneDimensions();
   // 减去头像(32) + 间距(12) + 左右padding(30)
@@ -258,7 +257,7 @@ export default function CommentScreen() {
       collapsable={false}
       onLayout={onContainerLayout}
       className="flex-1"
-      style={{ backgroundColor: surfaceColor }}
+      style={{ backgroundColor: Colors[colorScheme].background }}
     >
       <Stack.Screen
         options={{
