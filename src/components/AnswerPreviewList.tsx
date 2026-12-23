@@ -501,6 +501,7 @@ export function AnswerPreviewList({
     scope,
     // Leave the card gap visible below the header, as between cards.
     viewOffset: insets.top + navigationHeight + CARD_GAP,
+    bottomOffset: insets.bottom,
   });
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
