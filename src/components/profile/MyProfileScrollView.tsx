@@ -218,7 +218,11 @@ export function MyProfileScrollView({
                 onPress={onOpenAccounts}
                 backgroundColor={withAlpha(colors.surface, 0.7)}
               >
-                <Ionicons name="people-outline" size={21} color={colors.text} />
+                <Ionicons
+                  name="people-outline"
+                  size={21}
+                  color={colors.textSecondary}
+                />
               </GlassNavigationButton>
               <GlassNavigationButton
                 size={44}
@@ -229,7 +233,7 @@ export function MyProfileScrollView({
                 <Ionicons
                   name="settings-outline"
                   size={21}
-                  color={colors.text}
+                  color={colors.textSecondary}
                 />
               </GlassNavigationButton>
             </Animated.View>

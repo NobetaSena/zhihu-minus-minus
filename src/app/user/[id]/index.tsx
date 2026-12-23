@@ -1396,7 +1396,6 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
                   disabled={!user}
                   onPress={openSearch}
                   size={40}
-                  color={Colors[colorScheme].text}
                   backgroundColor={`${Colors[colorScheme].backgroundSecondary}E8`}
                 />
               ),
@@ -1409,7 +1408,6 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
                   router.canGoBack() ? router.back() : router.replace('/(tabs)')
                 }
                 size={40}
-                color={Colors[colorScheme].text}
                 backgroundColor={`${Colors[colorScheme].backgroundSecondary}E8`}
               />
             }

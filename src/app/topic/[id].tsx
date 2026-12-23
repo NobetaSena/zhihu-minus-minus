@@ -56,7 +56,6 @@ export default function TopicDetail() {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const tintColor = useThemeColor({}, 'link');
-  const textColor = useThemeColor({}, 'text');
   const backgroundColor = useThemeColor({}, 'background');
 
   const [activeTab, setActiveTab] = useState<
@@ -297,7 +296,6 @@ export default function TopicDetail() {
           headerTitle: topic?.name || '话题',
           headerShadowVisible: false,
           headerStyle: { backgroundColor },
-          headerTintColor: textColor,
         }}
       />
 

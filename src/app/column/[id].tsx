@@ -35,7 +35,6 @@ export default function ColumnDetail() {
   const insets = useSafeAreaInsets();
 
   const tintColor = useThemeColor({}, 'primary');
-  const textColor = useThemeColor({}, 'text');
   const backgroundColor = useThemeColor({}, 'background');
   const borderColor = useThemeColor({}, 'border');
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -285,7 +284,6 @@ export default function ColumnDetail() {
           headerTitle: column?.title || '专栏',
           headerShadowVisible: false,
           headerStyle: { backgroundColor },
-          headerTintColor: textColor,
         }}
       />
 

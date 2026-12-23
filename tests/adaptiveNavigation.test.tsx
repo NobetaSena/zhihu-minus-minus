@@ -66,6 +66,7 @@ jest.mock('../src/components/BouncyButton', () => ({
 }));
 
 jest.mock('../src/components/Themed', () => ({
+  useThemeColor: () => '#555555',
   useRuntimeThemeColors: () => ({
     background: '#fff',
     textSecondary: '#666',

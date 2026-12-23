@@ -67,7 +67,6 @@ export default function PinDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const actionBarBottom = getContentActionBarBottom(insets.bottom);
-  const textColor = Colors[colorScheme].text;
   const backgroundColor = Colors[colorScheme].background;
 
   const primaryColor = useThemeColor({}, 'link');
@@ -252,7 +251,6 @@ export default function PinDetailScreen() {
           headerTitle: '想法详情',
           headerShadowVisible: false,
           headerStyle: { backgroundColor },
-          headerTintColor: textColor,
           headerRight: pin
             ? () => (
                 <MoreActionsButton
