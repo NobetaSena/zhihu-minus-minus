@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
 import { hasAuthenticationCookie } from '@/api/client';
 import { getAllContentCollectionStatus } from '@/api/zhihu/collection';
 import type { ActionSheetOption } from '@/components/overlays/ActionSheet';
@@ -9,6 +8,7 @@ import {
   EXPORT_CONTENT_LABELS,
   parseExportTarget,
 } from '@/features/content-export/entry';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import {
   useCollectionAction,
   useCollectionActionPending,
@@ -39,6 +39,7 @@ export function useContentActions({
   enabled = true,
   additionalOptions = [],
 }: ContentActionsOptions) {
+  const router = useAppRouter();
   const warning = useThemeColor({}, 'warning');
   const cookies = useAuthStore((state) => state.cookies);
   const authenticated = hasAuthenticationCookie(cookies);
