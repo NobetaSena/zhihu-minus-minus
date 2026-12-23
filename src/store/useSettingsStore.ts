@@ -192,6 +192,8 @@ export interface AppSettings {
   enableSegmentTap: boolean;
   /** 点击回答卡片后的阅读方式；列表入口始终使用普通卡片。 */
   answerReadingMode: AnswerReadingMode;
+  /** 重新打开内容时回到上次读到的位置。 */
+  rememberReadingPosition: boolean;
   /**
    * 双击回答/文章/想法正文的动作；未配置(undefined)时首次双击弹出引导 Sheet。
    * 三处内容共用同一设置。
@@ -293,6 +295,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   imageLoadingMode: 'auto',
   enableSegmentTap: true,
   answerReadingMode: 'detail',
+  rememberReadingPosition: false,
   doubleTapAction: undefined,
   enablePrivateMessaging: false,
   performanceMode: false,
