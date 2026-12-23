@@ -32,6 +32,7 @@ import {
   type ZhihuQuestionDetail,
 } from '@/api/zhihu/question';
 import { BouncyButton } from '@/components/BouncyButton';
+import { CardThumbnail } from '@/components/CardThumbnail';
 import { CollapsedContentRow } from '@/components/CollapsedContentRow';
 import { CollectionButton } from '@/components/CollectionButton';
 import { CommentBubbleIcon } from '@/components/CommentBubbleIcon';
@@ -73,6 +74,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { seedAnswerPreviewEntry } from '@/utils/answerPreviewEntry';
 import { seedAnswerDetailFromList } from '@/utils/contentCache';
 import { getTargetFilterSignals } from '@/utils/contentFilterSignals';
+import { getCoverImage, stripImageLabels } from '@/utils/coverImage';
 import { type FilteredListItem, isCollapsedGroup } from '@/utils/feedFilter';
 import { formatCount } from '@/utils/formatCount';
 import { seedGuestAnswerFromList } from '@/utils/guestAnswer';
@@ -108,6 +110,7 @@ const QuestionAnswerCard = React.memo(function QuestionAnswerCard({
   const router = useRouter();
   const queryClient = useQueryClient();
   const secondaryColor = useThemeColor({}, 'textSecondary');
+  const cover = useMemo(() => getCoverImage(item), [item]);
   const surface = useContentCardSurface({ radius: 12, gap: 10 });
   const selected = usePaneSelection('answers', item.id);
   const selectionColor = useThemeColor({}, 'primaryTransparent');
@@ -233,10 +236,19 @@ const QuestionAnswerCard = React.memo(function QuestionAnswerCard({
         onPress={openAnswer}
         className="py-1"
       >
-        <FeedExcerpt
-          html={item.excerpt || item.content || '点击阅读回答'}
-          numberOfLines={4}
-        />
+        <View className="flex-row bg-transparent">
+          <View className="flex-1 bg-transparent">
+            <FeedExcerpt
+              html={
+                (cover ? stripImageLabels(item.excerpt ?? '') : item.excerpt) ||
+                item.content ||
+                '点击阅读回答'
+              }
+              numberOfLines={4}
+            />
+          </View>
+          {cover ? <CardThumbnail key={cover} uri={cover} /> : null}
+        </View>
       </BouncyButton>
       <View className="flex-row items-center bg-transparent">
         <LikeButton
