@@ -18,8 +18,12 @@ export function QueryErrorView({
   onRetry,
   compact = false,
 }: QueryErrorViewProps) {
-  const primaryColor = useThemeColor({}, 'primary');
-  const onPrimary = useThemeColor({}, 'onPrimary');
+  // 紧凑样式嵌在已有内容里，那一屏通常已经有主要按钮。
+  const buttonColor = useThemeColor(
+    {},
+    compact ? 'controlBackground' : 'primaryTransparent',
+  );
+  const buttonTextColor = useThemeColor({}, compact ? 'text' : 'link');
   const mutedColor = useThemeColor({}, 'textTertiary');
   const reason = describeZhihuError(error);
 
@@ -48,10 +52,10 @@ export function QueryErrorView({
       <BouncyButton
         accessibilityRole="button"
         className="mt-3 px-5 py-2 rounded-full"
-        style={{ backgroundColor: primaryColor }}
+        style={{ backgroundColor: buttonColor }}
         onPress={onRetry}
       >
-        <Text className="font-bold text-sm" style={{ color: onPrimary }}>
+        <Text className="font-bold text-sm" style={{ color: buttonTextColor }}>
           重新加载
         </Text>
       </BouncyButton>

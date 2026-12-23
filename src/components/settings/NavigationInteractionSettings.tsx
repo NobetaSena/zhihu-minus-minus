@@ -45,7 +45,7 @@ const TAB_SECTIONS: readonly {
 
 export function NavigationInteractionSettings() {
   const colorScheme = useColorScheme() ?? 'light';
-  const tintColor = useThemeColor({}, 'primary');
+  const tintColor = useThemeColor({}, 'link');
   const previewBackground = useThemeColor({}, 'primary_26');
   const settings = useSettingsStore();
   const feedback = getPressFeedbackMode(settings);
@@ -192,7 +192,6 @@ export function NavigationInteractionSettings() {
                 label={tabLabels[tab]}
                 selected={selected}
                 colorScheme={colorScheme}
-                tintColor={tintColor}
                 onPress={() => updateSettings({ defaultTab: tab })}
               />
             );
@@ -327,13 +326,11 @@ function ChoiceChip({
   label,
   onPress,
   selected,
-  tintColor,
 }: {
   colorScheme: 'light' | 'dark';
   label: string;
   onPress: () => void;
   selected: boolean;
-  tintColor: string;
 }) {
   return (
     <BouncyButton
@@ -342,7 +339,7 @@ function ChoiceChip({
         styles.chip,
         {
           backgroundColor: selected
-            ? tintColor
+            ? Colors[colorScheme].primaryTransparent
             : Colors[colorScheme].backgroundTertiary,
         },
       ]}
@@ -351,7 +348,7 @@ function ChoiceChip({
         style={[
           styles.chipText,
           selected && {
-            color: Colors[colorScheme].onPrimary,
+            color: Colors[colorScheme].link,
             fontWeight: '700',
           },
         ]}
