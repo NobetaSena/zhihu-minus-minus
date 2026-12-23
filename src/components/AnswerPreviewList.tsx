@@ -110,6 +110,7 @@ interface AnswerPreviewCardProps {
   ) => void;
   onFooterLayout: () => void;
   onBodyLoader: (id: string, loader: (() => Promise<unknown>) | null) => void;
+  onClippedHeight: (id: string, height: number) => void;
 }
 
 function AnswerPreviewStructuredBody({
@@ -121,6 +122,7 @@ function AnswerPreviewStructuredBody({
   onRefresh,
   onBodyLoader,
   footerContent,
+  onClippedHeightChange,
 }: Pick<
   AnswerPreviewCardProps,
   | 'scope'
@@ -129,7 +131,11 @@ function AnswerPreviewStructuredBody({
   | 'onExpandedChange'
   | 'onRefresh'
   | 'onBodyLoader'
-> & { item: ZhihuPreviewAnswer; footerContent?: ReactNode }) {
+> & {
+  item: ZhihuPreviewAnswer;
+  footerContent?: ReactNode;
+  onClippedHeightChange: (height: number) => void;
+}) {
   const initialContent = item.structuredContent;
   const sourceId = initialContentId(initialContent);
   const body = useAnswerPreviewBody({
@@ -155,6 +161,7 @@ function AnswerPreviewStructuredBody({
       onRefresh={() => void body.refresh()}
       collapseMode="height"
       footerContent={footerContent}
+      onClippedHeightChange={onClippedHeightChange}
       expanded={expanded}
       onExpandedChange={(nextExpanded) => {
         onExpandedChange(nextExpanded);
@@ -185,12 +192,17 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
   onFooterRef,
   onFooterLayout,
   onBodyLoader,
+  onClippedHeight,
 }: AnswerPreviewCardProps) {
   const router = useRouter();
   const surface = useContentCardSurface({ radius: 16, gap: CARD_GAP });
   const footerRef = useCallback(
     (view: ViewInstance | null) => onFooterRef(item.id, view),
     [item.id, onFooterRef],
+  );
+  const handleClippedHeight = useCallback(
+    (height: number) => onClippedHeight(item.id, height),
+    [item.id, onClippedHeight],
   );
   const footerContent = item.publishInfo ? (
     <View className="bg-transparent">
@@ -269,6 +281,7 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
           onRefresh={onRefresh}
           onBodyLoader={onBodyLoader}
           footerContent={footerContent}
+          onClippedHeightChange={handleClippedHeight}
         />
       ) : (
         <AnswerPreviewPlainBody
@@ -278,6 +291,7 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
           onExpandedChange={onExpandedChange}
           onRefresh={onRefresh}
           footerContent={footerContent}
+          onClippedHeightChange={handleClippedHeight}
         />
       )}
       <NativeView
@@ -503,6 +517,10 @@ export function AnswerPreviewList({
     viewOffset: insets.top + navigationHeight + CARD_GAP,
     bottomOffset: insets.bottom,
   });
+  const clippedHeights = useRef(new Map<string, number>());
+  const handleClippedHeight = useCallback((id: string, height: number) => {
+    clippedHeights.current.set(id, height);
+  }, []);
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       headerState.onScrollOffset(event.nativeEvent.contentOffset.y);
@@ -591,7 +609,11 @@ export function AnswerPreviewList({
         collapseAnswer.cancel();
         applyExpanded();
       } else {
-        collapseAnswer.collapse(id, applyExpanded);
+        collapseAnswer.collapse(
+          id,
+          applyExpanded,
+          clippedHeights.current.get(id),
+        );
       }
     },
     [
@@ -665,7 +687,7 @@ export function AnswerPreviewList({
         progress={headerState.headerProgress}
         onBack={() => router.back()}
         onTitlePress={() => {
-          collapseAnswer.cancel();
+          collapseAnswer.release();
           listRef.current?.scrollToOffset({ offset: 0, animated: true });
         }}
       />
@@ -680,7 +702,7 @@ export function AnswerPreviewList({
         onViewableItemsChanged={handleViewableItemsChanged}
         viewabilityConfig={floatingBar.viewabilityConfig}
         onScroll={handleScroll}
-        onScrollBeginDrag={collapseAnswer.cancel}
+        onScrollBeginDrag={collapseAnswer.release}
         onScrollEndDrag={handleScrollEnd}
         onMomentumScrollEnd={handleScrollEnd}
         onCommitLayoutEffect={collapseAnswer.onCommitLayout}
@@ -733,6 +755,7 @@ export function AnswerPreviewList({
               onFooterRef={handleFooterRef}
               onFooterLayout={handleFooterLayout}
               onBodyLoader={autoLoad.registerLoader}
+              onClippedHeight={handleClippedHeight}
             />
           )
         }
