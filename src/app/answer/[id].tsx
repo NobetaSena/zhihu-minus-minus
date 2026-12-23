@@ -358,6 +358,7 @@ function AnswerDetailScreen() {
         progress={headerState.headerProgress}
         floatingActions
         pinnedTitle={titlePinned}
+        scrollOffset={headerState.scrollOffset}
         onBack={() => router.back()}
         onTitlePress={() => {
           const target = headerQuestionId;
