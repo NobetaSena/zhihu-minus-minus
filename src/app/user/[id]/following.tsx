@@ -18,6 +18,7 @@ import {
   type ZhihuMemberListItem,
 } from '@/api/zhihu';
 import { BouncyButton } from '@/components/BouncyButton';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { UserCard } from '@/components/UserCard';
@@ -457,14 +458,18 @@ export default function FollowingScreen() {
                     void query.fetchNextPage();
                   }
                 }}
-                onRefresh={() =>
-                  void refreshInfiniteQuery(
-                    queryClient,
-                    query.queryKey,
-                    query.refetch,
-                  )
+                refreshControl={
+                  <ListRefreshControl
+                    refreshing={query.isRefetching}
+                    onRefresh={() =>
+                      void refreshInfiniteQuery(
+                        queryClient,
+                        query.queryKey,
+                        query.refetch,
+                      )
+                    }
+                  />
                 }
-                refreshing={query.isRefetching}
                 ListEmptyComponent={() => (
                   <View className="p-[50px] items-center">
                     {query.isLoading ? (

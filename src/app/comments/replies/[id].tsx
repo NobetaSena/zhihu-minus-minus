@@ -33,6 +33,7 @@ import {
 import { CommentContent } from '@/components/CommentContent';
 import { CommentIdentityBadges } from '@/components/CommentIdentityBadges';
 import { LikeButton } from '@/components/LikeButton';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { StableAvatar } from '@/components/StableAvatar';
 import {
@@ -498,8 +499,12 @@ export default function ReplyDetailScreen() {
           contentContainerStyle={{
             paddingBottom: inputBarHeight + 20,
           }}
-          onRefresh={() => void refresh()}
-          refreshing={refreshing}
+          refreshControl={
+            <ListRefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+            />
+          }
           onEndReached={() =>
             hasNextPage &&
             !isFetching &&

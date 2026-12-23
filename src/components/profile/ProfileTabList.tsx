@@ -16,6 +16,7 @@ import Reanimated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { BouncyButton } from '@/components/BouncyButton';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { ThemedLoadingIndicator } from '@/components/ThemedLoadingIndicator';
@@ -344,9 +345,13 @@ export const ProfileTabList = forwardRef<
       }}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.4}
-      onRefresh={handleRefresh}
-      refreshing={refreshing}
-      progressViewOffset={headerHeight}
+      refreshControl={
+        <ListRefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          indicatorTop={headerHeight}
+        />
+      }
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={

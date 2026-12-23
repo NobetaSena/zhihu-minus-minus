@@ -33,6 +33,7 @@ import {
   CommentQuoteCard,
   canDeleteCommentItem,
 } from '@/components/CommentSectionParts';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { useIsLiquidGlassActive } from '@/components/surfaces/FloatingSurface';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -292,8 +293,12 @@ export default function CommentScreen() {
           renderItem={renderComment}
           keyExtractor={(item: CommentItem) => item.id.toString()}
           {...({ estimatedItemSize: 120 } as object)}
-          onRefresh={() => void refresh()}
-          refreshing={refreshing}
+          refreshControl={
+            <ListRefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+            />
+          }
           onEndReached={() =>
             hasNextPage &&
             !isFetching &&

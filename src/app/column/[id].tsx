@@ -14,6 +14,7 @@ import { recordReadHistory } from '@/api/zhihu/history';
 import { BouncyButton } from '@/components/BouncyButton';
 import { FollowButton } from '@/components/FollowButton';
 import { ImagePreviewModal } from '@/components/ImagePreviewModal';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { StableAvatar } from '@/components/StableAvatar';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -302,8 +303,9 @@ export default function ColumnDetail() {
           fetchNextPage()
         }
         onEndReachedThreshold={0.5}
-        onRefresh={refresh}
-        refreshing={refreshing}
+        refreshControl={
+          <ListRefreshControl refreshing={refreshing} onRefresh={refresh} />
+        }
         ListEmptyComponent={() => (
           <View className="p-10 items-center bg-transparent">
             {itemsLoading ? (

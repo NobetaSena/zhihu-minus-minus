@@ -21,6 +21,7 @@ import { CollapsedContentRow } from '@/components/CollapsedContentRow';
 import { FeedCard } from '@/components/FeedCard';
 import { FollowButton } from '@/components/FollowButton';
 import { ImagePreviewModal } from '@/components/ImagePreviewModal';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { StableAvatar } from '@/components/StableAvatar';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -349,8 +350,12 @@ export default function TopicDetail() {
           fetchNextPage()
         }
         onEndReachedThreshold={0.5}
-        onRefresh={handleRefresh}
-        refreshing={refreshing}
+        refreshControl={
+          <ListRefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+          />
+        }
         ListFooterComponent={() =>
           isFetchingNextPage ? (
             <ActivityIndicator

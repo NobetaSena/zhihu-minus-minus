@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type FeedItem, getMemberWithFallback } from '@/api/zhihu';
 import { BouncyButton } from '@/components/BouncyButton';
 import { FeedCard } from '@/components/FeedCard';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { GlassNavigationButton } from '@/components/navigation/GlassNavigationButton';
 import { StackHeaderRow } from '@/components/navigation/StackHeaderRow';
 import { toProfileSearchFeedItem } from '@/components/profile/profileSearchResults';
@@ -207,17 +208,21 @@ function ProfileSearchScreen({ id }: { id: string }) {
           contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
           onEndReached={() => loadMore()}
           onEndReachedThreshold={0.5}
-          refreshing={search.refreshing}
-          onRefresh={() => {
-            if (search.pending || refreshPending.current) return;
-            refreshPending.current = true;
-            void search
-              .refresh()
-              .catch(() => undefined)
-              .finally(() => {
-                refreshPending.current = false;
-              });
-          }}
+          refreshControl={
+            <ListRefreshControl
+              refreshing={search.refreshing}
+              onRefresh={() => {
+                if (search.pending || refreshPending.current) return;
+                refreshPending.current = true;
+                void search
+                  .refresh()
+                  .catch(() => undefined)
+                  .finally(() => {
+                    refreshPending.current = false;
+                  });
+              }}
+            />
+          }
           ListEmptyComponent={
             search.pending || search.isLoading ? (
               <ActivityIndicator

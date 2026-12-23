@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated } from 'react-native';
 import { type FeedItem, getMemberWithFallback } from '@/api/zhihu';
 import { FeedCard } from '@/components/FeedCard';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { getProfileFeedBody } from '@/components/profile/profileSearchResults';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -159,8 +160,12 @@ export function UserPublishedStream({
             )
           }
           contentContainerStyle={{ paddingVertical: 10, paddingBottom: 50 }}
-          onRefresh={handleRefresh}
-          refreshing={refreshing}
+          refreshControl={
+            <ListRefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+            />
+          }
           onEndReached={() => {
             if (
               isActive &&

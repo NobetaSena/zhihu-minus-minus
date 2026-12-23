@@ -15,6 +15,7 @@ import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { getNotifications, markAllNotificationsRead } from '@/api/zhihu';
 import { ActionIcon, type ActionIconName } from '@/components/ActionIcon';
 import { BouncyButton } from '@/components/BouncyButton';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { StableAvatar } from '@/components/StableAvatar';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -284,8 +285,12 @@ export default function NotificationScreen() {
           )
             void fetchNextPage();
         }}
-        onRefresh={handleRefresh}
-        refreshing={refreshing}
+        refreshControl={
+          <ListRefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+          />
+        }
         contentContainerStyle={{ paddingBottom: 20 }}
         ListEmptyComponent={() => (
           <View className="flex-1 px-6 py-20 items-center">

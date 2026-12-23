@@ -156,18 +156,21 @@ jest.mock('@shopify/flash-list', () => ({
   FlashList: ({
     data,
     renderItem,
-    onRefresh,
+    refreshControl,
     ListEmptyComponent,
     keyExtractor,
-    refreshing,
   }: {
-    refreshing: boolean;
     keyExtractor: (item: unknown) => string;
     data: unknown[];
     renderItem: (info: { item: unknown }) => ReactNode;
-    onRefresh?: () => void;
+    refreshControl?: ReactNode;
     ListEmptyComponent: () => ReactNode;
   }) => {
+    const { onRefresh, refreshing } = jest
+      .requireActual<typeof import('./helpers/refreshControl')>(
+        './helpers/refreshControl',
+      )
+      .getRefreshProps(refreshControl);
     const { createElement } = jest.requireActual('react');
     const { View, Pressable, Text } = jest.requireActual('react-native');
     return createElement(

@@ -12,7 +12,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert } from 'react-native';
-import { RefreshControl } from 'react-native-gesture-handler';
 import Reanimated, { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hasAuthenticationCookie } from '@/api/client';
@@ -44,6 +43,7 @@ import {
 import { FeedExcerpt } from '@/components/FeedExcerpt';
 import { FollowButton } from '@/components/FollowButton';
 import { LikeButton } from '@/components/LikeButton';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { MoreActionsButton } from '@/components/MoreActionsButton';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import {
@@ -943,9 +943,10 @@ export default function QuestionDetail() {
             ) : null
           }
           refreshControl={
-            <RefreshControl
+            <ListRefreshControl
               onRefresh={handleRefresh}
               refreshing={isRefetching}
+              indicatorTop={navigationHeight + 4}
             />
           }
         />

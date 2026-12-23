@@ -7,6 +7,7 @@ import { hasAuthenticationCookie } from '@/api/client';
 import { getMyLikes } from '@/api/zhihu';
 import { BouncyButton } from '@/components/BouncyButton';
 import { CreationCard } from '@/components/CreationCard';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -120,8 +121,12 @@ export default function MyLikesScreen() {
         onEndReached={() => {
           if (hasNextPage && !isFetching) fetchNextPage();
         }}
-        onRefresh={isAuthenticated ? handleRefresh : undefined}
-        refreshing={isRefetching}
+        refreshControl={
+          <ListRefreshControl
+            refreshing={isRefetching}
+            onRefresh={isAuthenticated ? handleRefresh : undefined}
+          />
+        }
         ListEmptyComponent={() => (
           <View className="px-6 py-16 items-center">
             {!isAuthenticated ? (

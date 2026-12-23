@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 import type { ZhihuMemberListItem } from '@/api/zhihu';
 import { getMemberMutual } from '@/api/zhihu';
+import { ListRefreshControl } from '@/components/ListRefreshControl';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { UserCard } from '@/components/UserCard';
@@ -50,10 +51,18 @@ export default function MutualFollowersScreen() {
         onEndReached={() => {
           if (hasNextPage && !isFetching) void fetchNextPage();
         }}
-        onRefresh={() =>
-          void refreshInfiniteQuery(queryClient, ['user-mutual', id], refetch)
+        refreshControl={
+          <ListRefreshControl
+            refreshing={isRefetching}
+            onRefresh={() =>
+              void refreshInfiniteQuery(
+                queryClient,
+                ['user-mutual', id],
+                refetch,
+              )
+            }
+          />
         }
-        refreshing={isRefetching}
         ListEmptyComponent={() => (
           <View className="p-[50px] items-center">
             {isLoading ? (
