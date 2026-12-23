@@ -46,6 +46,7 @@ import {
 } from '@/hooks/useCommentQueries';
 import { getSegmentCommentCountKey } from '@/hooks/useSegmentCommentCount';
 import { getAuthSessionVersion } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { serializeParentComment } from '@/utils/commentRoute';
 import { revealListItemTop } from '@/utils/revealListItem';
 import { buildZhihuContent, buildZhihuImageHtml } from '@/utils/zhihuContent';
@@ -123,6 +124,9 @@ export default function CommentScreen() {
   // 放在页面上而不是每一行里：行滑出屏幕会被复用，展开状态不能跟着丢或串到别的评论。
   const [expandedReplies, setExpandedReplies] = useState<ReadonlySet<string>>(
     new Set(),
+  );
+  const expandRepliesInline = useSettingsStore(
+    (state) => state.expandRepliesInline,
   );
   const listRef = React.useRef<FlashListRef<CommentItem>>(null);
   const toggleReplies = (item: CommentItem) => {
@@ -261,7 +265,7 @@ export default function CommentScreen() {
       onPressDelete={requestDelete}
       onLongPress={handleLongPressComment}
       repliesExpanded={expandedReplies.has(String(item.id))}
-      onToggleReplies={toggleReplies}
+      onToggleReplies={expandRepliesInline ? toggleReplies : undefined}
       onPressReplies={(target) =>
         router.push(
           `/comments/replies/${target.id}?parent=${encodeURIComponent(
