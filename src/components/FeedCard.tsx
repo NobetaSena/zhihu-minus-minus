@@ -249,6 +249,7 @@ const FeedCardComponent = ({
   const surface = useContentCardSurface({ radius: 12, gap: 8 });
   const selected = usePaneSelection(item.type, item.id);
   const selectionColor = useThemeColor({}, 'primaryTransparent');
+  const topicBackground = useThemeColor({}, 'controlBackground');
 
   const [voted, setVoted] = useState(item.voted || 0);
   const [voteCount, setVoteCount] = useState(item.voteCount || 0);
@@ -639,7 +640,7 @@ const FeedCardComponent = ({
                   })
                 }
                 className="px-2 py-0.5 rounded-sm mr-2 mb-1"
-                style={{ backgroundColor: 'rgba(0,0,132,0.05)' }}
+                style={{ backgroundColor: topicBackground }}
               >
                 <Text className="text-[11px] text-tertiary dark:text-tertiary-dark">
                   {topic.name}

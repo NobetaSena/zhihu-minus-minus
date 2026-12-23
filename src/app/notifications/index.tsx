@@ -53,7 +53,7 @@ export default function NotificationScreen() {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const primaryColor = useThemeColor({}, 'link');
-  const isDark = colorScheme === 'dark';
+  const tintAlpha = colorScheme === 'dark' ? '26' : '1a';
   const borderColor = Colors[colorScheme].border;
   const [selectedType, setSelectedType] = useState('all');
 
@@ -120,7 +120,7 @@ export default function NotificationScreen() {
       return {
         name: 'heart',
         color: dangerColor,
-        bg: isDark ? 'rgba(255, 77, 79, 0.15)' : 'rgba(255, 77, 79, 0.1)',
+        bg: `${dangerColor}${tintAlpha}`,
       };
     }
     if (
@@ -139,7 +139,7 @@ export default function NotificationScreen() {
       return {
         name: 'person-add',
         color: successColor,
-        bg: isDark ? 'rgba(46, 204, 113, 0.15)' : 'rgba(46, 204, 113, 0.1)',
+        bg: `${successColor}${tintAlpha}`,
       };
     }
     if (verb.includes('邀请') || type.includes('INVITE')) {
@@ -147,7 +147,7 @@ export default function NotificationScreen() {
       return {
         name: 'mail-open',
         color: warningColor,
-        bg: isDark ? 'rgba(255, 152, 0, 0.15)' : 'rgba(255, 152, 0, 0.1)',
+        bg: `${warningColor}${tintAlpha}`,
       };
     }
     return {

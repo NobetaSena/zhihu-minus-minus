@@ -445,7 +445,7 @@ export default function ProfileScreen({
               icon="chatbubbles-outline"
               title="我的私信"
               subtitle="查看与知乎用户的对话"
-              color="#4caf50"
+              color={Colors[colorScheme].success}
               onPress={() => router.push('/inbox')}
             />
           )}
@@ -526,7 +526,7 @@ export default function ProfileScreen({
                 <BouncyButton
                   onPress={() => handleSwitchAccount(index)}
                   disabled={sessionChanging}
-                  className="flex-row items-center py-4 flex-1 border-b border-gray-100 dark:border-gray-800 bg-transparent"
+                  className="flex-row items-center py-4 flex-1 border-b border-border bg-transparent"
                 >
                   <StableAvatar
                     uri={account.me?.avatar_url}
@@ -574,7 +574,11 @@ export default function ProfileScreen({
                   disabled={sessionChanging}
                   className="pl-4 py-4"
                 >
-                  <Ionicons name="trash-outline" size={20} color="#ff4d4f" />
+                  <Ionicons
+                    name="trash-outline"
+                    size={20}
+                    color={Colors[colorScheme].danger}
+                  />
                 </BouncyButton>
               </View>
             ))}
@@ -584,10 +588,14 @@ export default function ProfileScreen({
               <BouncyButton
                 onPress={() => handleSwitchAccount(-1)}
                 disabled={sessionChanging}
-                className="flex-row items-center py-4 flex-1 border-b border-gray-100 dark:border-gray-800 bg-transparent"
+                className="flex-row items-center py-4 flex-1 border-b border-border bg-transparent"
               >
-                <View className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 justify-center items-center">
-                  <Ionicons name="person-outline" size={24} color="#666" />
+                <View className="w-12 h-12 rounded-full bg-surface-tertiary justify-center items-center">
+                  <Ionicons
+                    name="person-outline"
+                    size={24}
+                    color={Colors[colorScheme].textSecondary}
+                  />
                 </View>
                 <View className="flex-1 ml-4 bg-transparent">
                   <View className="flex-row items-center bg-transparent">
@@ -636,8 +644,12 @@ export default function ProfileScreen({
               disabled={sessionChanging}
               className="flex-row items-center py-5 bg-transparent"
             >
-              <View className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 justify-center items-center">
-                <Ionicons name="add" size={28} color="#666" />
+              <View className="w-12 h-12 rounded-full bg-surface-tertiary justify-center items-center">
+                <Ionicons
+                  name="add"
+                  size={28}
+                  color={Colors[colorScheme].textSecondary}
+                />
               </View>
               <Text className="text-base ml-4 font-medium">添加账号</Text>
             </BouncyButton>
@@ -645,7 +657,7 @@ export default function ProfileScreen({
 
           <BouncyButton
             onPress={() => setAccountModalVisible(false)}
-            className="mt-4 py-4 items-center bg-gray-100 dark:bg-gray-800 rounded-2xl"
+            className="mt-4 py-4 items-center bg-surface-tertiary rounded-2xl"
           >
             <Text className="text-base font-bold">取消</Text>
           </BouncyButton>
@@ -680,7 +692,7 @@ interface MenuItemProps {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   title: string;
   subtitle?: string;
-  color?: string;
+  color: string;
   right?: React.ReactNode;
   onPress: () => void;
 }
@@ -689,7 +701,7 @@ function MenuItem({
   icon,
   title,
   subtitle,
-  color = '#666',
+  color,
   right,
   onPress,
 }: MenuItemProps) {
