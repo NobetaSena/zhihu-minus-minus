@@ -284,7 +284,7 @@ export default function HomeScreen() {
   );
   const { cookies } = useAuthStore();
 
-  const tintColor = useThemeColor({}, 'primary');
+  const tintColor = useThemeColor({}, 'link');
   const textColor = useThemeColor({}, 'text');
   const secondaryTextColor = useThemeColor({}, 'textSecondary');
   const navigationBorderColor = useThemeColor({}, 'contentBorder');

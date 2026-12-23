@@ -24,7 +24,7 @@ const THEME_MODE_OPTIONS: ReadonlyArray<{
 export function ThemeModeSelector() {
   const themeMode = useThemeStore((state) => state.themeMode);
   const setThemeMode = useThemeStore((state) => state.setThemeMode);
-  const primaryColor = useThemeColor({}, 'primary');
+  const primaryColor = useThemeColor({}, 'link');
   const controlBackground = useThemeColor({}, 'controlBackground');
   const mutedTextColor = useThemeColor({}, 'textSecondary');
   const indicatorBackground = useThemeColor({}, 'primary_26');

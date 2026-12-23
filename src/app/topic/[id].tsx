@@ -55,7 +55,7 @@ export default function TopicDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
-  const tintColor = useThemeColor({}, 'primary');
+  const tintColor = useThemeColor({}, 'link');
   const textColor = useThemeColor({}, 'text');
   const backgroundColor = useThemeColor({}, 'background');
 
@@ -425,7 +425,7 @@ function TopicStructureView({
   onRetry: () => void;
 }) {
   const router = useRouter();
-  const primaryColor = useThemeColor({}, 'primary');
+  const primaryColor = useThemeColor({}, 'link');
 
   if (isLoading) {
     return (
@@ -468,7 +468,7 @@ function TopicStructureView({
                       <Ionicons
                         name="checkmark-circle"
                         size={14}
-                        color="#0066FF"
+                        color={primaryColor}
                       />
                     )}
                   </View>

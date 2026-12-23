@@ -860,7 +860,7 @@ function UserProfileScreen({ params }: { params: ProfileRouteParams }) {
                 bottom: 0,
                 height: 2.5,
                 borderRadius: 2,
-                backgroundColor: primaryColor,
+                backgroundColor: linkColor,
               },
               profileTabIndicatorStyle,
             ]}

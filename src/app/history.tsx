@@ -31,7 +31,7 @@ import {
 export default function HistoryScreen() {
   const router = useRouter();
   const colorScheme = useColorScheme();
-  const primaryColor = useThemeColor({}, 'primary');
+  const primaryColor = useThemeColor({}, 'link');
   const onPrimary = useThemeColor({}, 'onPrimary');
   const queryClient = useQueryClient();
   const cookies = useAuthStore((state) => state.cookies);

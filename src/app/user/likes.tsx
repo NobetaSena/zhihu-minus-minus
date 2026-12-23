@@ -24,7 +24,7 @@ export default function MyLikesScreen() {
   const colorScheme = useColorScheme();
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState<'answers' | 'articles'>('answers');
-  const primaryColor = useThemeColor({}, 'primary');
+  const primaryColor = useThemeColor({}, 'link');
   const borderColor = Colors[colorScheme].border;
 
   useEffect(() => {

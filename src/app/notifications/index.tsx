@@ -52,7 +52,7 @@ export default function NotificationScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const queryClient = useQueryClient();
-  const primaryColor = useThemeColor({}, 'primary');
+  const primaryColor = useThemeColor({}, 'link');
   const isDark = colorScheme === 'dark';
   const borderColor = Colors[colorScheme].border;
   const [selectedType, setSelectedType] = useState('all');
@@ -131,7 +131,7 @@ export default function NotificationScreen() {
       return {
         name: 'comment-bubble',
         color: primaryColor,
-        bg: `${primaryColor}1a`,
+        bg: Colors[colorScheme].primaryTransparent,
       };
     }
     if (verb.includes('关注') || type === 'FOLLOW_USER') {
@@ -252,7 +252,7 @@ export default function NotificationScreen() {
               className="px-4 py-1.5 mx-1 rounded-full"
               style={
                 selectedType === type.value
-                  ? { backgroundColor: `${primaryColor}15` }
+                  ? { backgroundColor: Colors[colorScheme].primaryTransparent }
                   : undefined
               }
             >
