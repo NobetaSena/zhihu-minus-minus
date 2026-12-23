@@ -31,6 +31,7 @@ import {
 } from '@/features/publishing';
 import type { PublishingMediaItem } from '@/features/publishing/types';
 import { getAuthSessionVersion } from '@/store/useAuthStore';
+import { showToast } from '@/utils/toast';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
 
 export default function WriteAnswerScreen() {
@@ -124,10 +125,7 @@ export default function WriteAnswerScreen() {
       if (context?.sessionVersion !== getAuthSessionVersion()) return;
       await draft.completePublished();
       if (context?.sessionVersion !== getAuthSessionVersion()) return;
-      Alert.alert(
-        existingAnswerId ? '保存成功' : '发布成功',
-        existingAnswerId ? '你的回答修改已保存喵！' : '你的回答已发布喵！',
-      );
+      showToast(existingAnswerId ? '回答已保存喵！' : '回答已发布喵！');
       queryClient.invalidateQueries({ queryKey: ['question-answers', id] });
       if (existingAnswerId) {
         queryClient.invalidateQueries({

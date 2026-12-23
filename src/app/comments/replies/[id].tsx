@@ -51,6 +51,7 @@ import {
 import { useParentComment } from '@/hooks/useParentComment';
 import { getAuthSessionVersion } from '@/store/useAuthStore';
 import { formatDate } from '@/utils/date';
+import { showToast } from '@/utils/toast';
 import { buildZhihuContent, buildZhihuImageHtml } from '@/utils/zhihuContent';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
 
@@ -146,7 +147,7 @@ export default function ReplyDetailScreen() {
       );
     },
     onSuccess: () => {
-      Alert.alert('发布成功喵！');
+      showToast('发布成功喵！');
       setInputText('');
       setReplyTo(null);
       refetch();
@@ -177,7 +178,7 @@ export default function ReplyDetailScreen() {
       } else {
         void refetch();
       }
-      Alert.alert('删除成功', '评论已删除喵！');
+      showToast('评论已删除喵！');
     },
     onError: (err: unknown) =>
       Alert.alert('删除失败', getZhihuErrorMessage(err)),

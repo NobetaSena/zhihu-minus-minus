@@ -29,6 +29,7 @@ import {
 } from '@/features/publishing';
 import type { PublishingMediaItem } from '@/features/publishing/types';
 import { getAuthSessionVersion } from '@/store/useAuthStore';
+import { showToast } from '@/utils/toast';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
 
 export default function PublishArticleScreen() {
@@ -97,7 +98,7 @@ export default function PublishArticleScreen() {
       if (context?.sessionVersion !== getAuthSessionVersion()) return;
       await draft.completePublished();
       if (context?.sessionVersion !== getAuthSessionVersion()) return;
-      Alert.alert('发布成功', '您的文章已发布！');
+      showToast('文章已发布喵！');
       queryClient.invalidateQueries({ queryKey: ['feeds'] });
       router.back();
     },
