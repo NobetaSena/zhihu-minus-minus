@@ -1292,6 +1292,46 @@ test('only the opened answer is mounted until the opening animation ends', async
   expect(mockPagerMount).toHaveBeenCalledTimes(1);
 });
 
+test('only pages near the current answer are mounted, and visited ones stay', async () => {
+  mockScreenAnswerIds = ['84', '85', '86', '87', '88', '89', '90'];
+  jest
+    .mocked(getAnswer)
+    .mockImplementation(async (id) => ({ ...answer, id: String(id) }));
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
+  clients.push(queryClient);
+  const host = await render(
+    <QueryClientProvider client={queryClient}>
+      <AnswerScreen />
+    </QueryClientProvider>,
+  );
+  const mounted = () => {
+    mockReadingProgress.mockClear();
+    return host
+      .rerender(
+        <QueryClientProvider client={queryClient}>
+          <AnswerScreen />
+        </QueryClientProvider>,
+      )
+      .then(() =>
+        mockScreenAnswerIds.filter((id) =>
+          mockReadingProgress.mock.calls.some(([options]) =>
+            options.contentKey.includes(id),
+          ),
+        ),
+      );
+  };
+  await waitFor(() => expect(host.getByTestId('answer-body')).toBeTruthy());
+  // 每一页都占着位置，翻页的序号不变；只有左右两篇以内才有内容。
+  expect(mockPagerPages()).toBe(7);
+  expect(await mounted()).toEqual(['84', '85', '86']);
+
+  await act(() => mockSelectPage({ nativeEvent: { position: 4 } }));
+  // 离开后的回答还在，翻回去时阅读位置不变。
+  expect(await mounted()).toEqual(mockScreenAnswerIds);
+});
+
 test('allows paging to another answer when the initial answer cannot be fetched', async () => {
   mockScreenAnswerIds = ['84', '85'];
   jest.mocked(getAnswer).mockImplementation(async (id) => {
