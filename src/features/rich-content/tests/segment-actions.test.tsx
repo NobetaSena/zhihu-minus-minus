@@ -40,7 +40,7 @@ const mockPush = jest.fn();
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/features/adaptive-layout/PaneContext', () => ({
-  PaneContext: jest.requireActual('react').createContext(null),
+  useOriginPane: () => null,
   usePaneActive: () => mockPaneActive,
   usePaneDimensions: () => ({ width: 390, height: 844 }),
 }));
