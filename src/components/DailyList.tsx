@@ -3,7 +3,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import type { Href } from 'expo-router';
 import React, { useCallback, useMemo } from 'react';
-import { Image, Platform } from 'react-native';
+import { Image } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -11,7 +11,6 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getDailyBefore, getDailyLatest } from '@/api/zhihu';
 import { ListFooter } from '@/components/ListFooter';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -24,6 +23,7 @@ import {
   useCollapsibleChromeScroll,
 } from '@/hooks/useCollapsibleChromeScroll';
 import { useEndReachedPagination } from '@/hooks/useEndReachedPagination';
+import { useListEndPadding } from '@/hooks/useListEndPadding';
 import {
   type DailyListItem,
   flattenDailyPages,
@@ -119,7 +119,6 @@ export const DailyList = React.forwardRef<
   const queryClient = useQueryClient();
   const router = useRouter();
   const colorScheme = useColorScheme();
-  const insets = useSafeAreaInsets();
   const primaryColor = useThemeColor({}, 'primary');
   const onPrimary = useThemeColor({}, 'onPrimary');
   const backgroundColor = useThemeColor({}, 'background');
@@ -215,6 +214,11 @@ export const DailyList = React.forwardRef<
   cancelPendingIntentRef.current = cancelPendingIntent;
 
   const scrollHandler = useCollapsibleChromeScroll(chrome);
+  const listEnd = useListEndPadding({
+    hideDistance: chrome.bottomHideDistance,
+    clear: 110,
+    keepClear: isFetchNextPageError,
+  });
 
   React.useImperativeHandle(ref, () => ({
     scrollToOffset: (args) => flashListRef.current?.scrollToOffset(args),
@@ -295,15 +299,10 @@ export const DailyList = React.forwardRef<
         scrollEventThrottle={16}
         contentContainerStyle={{
           paddingTop: contentTop,
-          // The tab bar has slid away by the time a long list ends, but it
-          // comes back after switching pages: keep a retry clear of it.
-          paddingBottom:
-            Platform.OS === 'android' &&
-            !isFetchNextPageError &&
-            flattenedData.length > 12
-              ? insets.bottom
-              : 110,
+          paddingBottom: listEnd.paddingBottom,
         }}
+        onLayout={listEnd.onLayout}
+        onContentSizeChange={listEnd.onContentSizeChange}
         renderItem={({ item }: { item: DailyListItem }) => {
           if (item.type === 'date') {
             return (
