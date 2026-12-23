@@ -333,7 +333,7 @@ export function SearchContent({
 
   const { history, clearHistory, removeHistory } = useSearchStore();
 
-  const tintColor = useThemeColor({}, 'primary');
+  const tintColor = useThemeColor({}, 'primarySolid');
   const linkColor = useThemeColor({}, 'link');
   const onPrimaryColor = useThemeColor({}, 'onPrimary');
   const backgroundColor = useThemeColor({}, 'background');
@@ -511,12 +511,12 @@ export function SearchContent({
             <Ionicons
               name="options-outline"
               size={15}
-              color={activeFilterCount > 0 ? tintColor : textColor}
+              color={activeFilterCount > 0 ? linkColor : textColor}
             />
             <Text
               className="ml-1.5 text-xs"
               style={{
-                color: activeFilterCount > 0 ? tintColor : textColor,
+                color: activeFilterCount > 0 ? linkColor : textColor,
                 fontWeight: '600',
               }}
             >
@@ -568,7 +568,7 @@ export function SearchContent({
                 >
                   <Text
                     className="text-xs"
-                    style={{ color: tintColor }}
+                    style={{ color: linkColor }}
                     numberOfLines={1}
                   >
                     {label}
@@ -576,7 +576,7 @@ export function SearchContent({
                   <Ionicons
                     name="chevron-down"
                     size={12}
-                    color={tintColor}
+                    color={linkColor}
                     style={{ marginLeft: 3 }}
                   />
                 </BouncyButton>
@@ -760,7 +760,7 @@ export function SearchContent({
                     style={{ backgroundColor: surfaceColor }}
                     onPress={clearFilters}
                   >
-                    <Text style={{ color: tintColor }}>清除筛选</Text>
+                    <Text style={{ color: linkColor }}>清除筛选</Text>
                   </BouncyButton>
                 ) : null}
               </View>

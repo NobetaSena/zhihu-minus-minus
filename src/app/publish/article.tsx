@@ -37,7 +37,7 @@ export default function PublishArticleScreen() {
   const router = useRouter();
   const colorScheme = useColorScheme();
   const queryClient = useQueryClient();
-  const tintColor = useThemeColor({}, 'primary');
+  const tintColor = useThemeColor({}, 'primarySolid');
   const textColor = Colors[colorScheme].text;
   const secondaryColor = Colors[colorScheme].textSecondary;
   const borderCol = Colors[colorScheme].border;

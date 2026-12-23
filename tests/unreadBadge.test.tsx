@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react-native';
 import { UnreadBadge } from '../src/components/UnreadBadge';
 import { useSettingsStore } from '../src/store/useSettingsStore';
+import { contrastRatio } from '../src/utils/colorContrast';
+
+let mockColorScheme: 'light' | 'dark' = 'light';
 
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('../src/store/useSettingsStore', () => ({
@@ -15,7 +18,7 @@ jest.mock('../src/store/useSettingsStore', () => ({
   })),
 }));
 jest.mock('../src/components/useColorScheme', () => ({
-  useColorScheme: () => 'light',
+  useColorScheme: () => mockColorScheme,
 }));
 
 test.each([
@@ -37,6 +40,28 @@ test.each(['corner', 'inline'] as const)(
     await render(<UnreadBadge count={3} placement={placement} />);
     expect(screen.queryByText('3')).toBeNull();
     expect(screen.getByLabelText('3 条未读')).toBeTruthy();
+  },
+);
+
+test.each([
+  ['light', null],
+  ['dark', null],
+  ['light', '#eeee00'],
+  ['dark', '#ec4899'],
+] as const)(
+  'numbers stay readable in %s mode with accent %s',
+  async (scheme, primaryColor) => {
+    mockColorScheme = scheme;
+    for (const style of ['count', 'tinted'] as const) {
+      useSettingsStore.setState({ unreadBadgeStyle: style, primaryColor });
+      const host = await render(<UnreadBadge count={7} placement="inline" />);
+      const { color, backgroundColor } = host.getByText('7').props.style;
+      expect(contrastRatio(color, backgroundColor)).toBeGreaterThanOrEqual(4.5);
+      if (style === 'count') expect(color).toBe('#ffffff');
+      await host.unmount();
+    }
+    mockColorScheme = 'light';
+    useSettingsStore.setState({ primaryColor: null });
   },
 );
 
