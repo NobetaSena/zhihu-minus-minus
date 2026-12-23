@@ -25,6 +25,7 @@ import { useAnswerReadSession } from '@/hooks/useAnswerDetailRead';
 import { useAnswerHeaderState } from '@/hooks/useAnswerHeaderState';
 import { useAnswerPagerSource } from '@/hooks/useAnswerPagerSource';
 import { useNeighborAnswerPrefetch } from '@/hooks/useNeighborAnswerPrefetch';
+import { usePinnedAnswerTitle } from '@/hooks/usePinnedAnswerTitle';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { getAnswerReadingContext } from '@/utils/answerReadingContext';
 
@@ -68,6 +69,7 @@ function AnswerDetailScreen() {
   const { id, questionId: propQuestionId, sortBy = 'default' } = params;
   const answerContext = getAnswerReadingContext(params);
   const twoPane = useIsTwoPaneLayout();
+  const titlePinned = usePinnedAnswerTitle();
   const router = useRouter();
   const navigation =
     useNavigation<
@@ -355,6 +357,7 @@ function AnswerDetailScreen() {
         collapsed={headerState.collapsed}
         progress={headerState.headerProgress}
         floatingActions
+        pinnedTitle={titlePinned}
         onBack={() => router.back()}
         onTitlePress={() => {
           const target = headerQuestionId;

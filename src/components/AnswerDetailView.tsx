@@ -7,7 +7,6 @@ import {
   type ScrollViewInstance as NativeScrollView,
   type ViewInstance as NativeView,
   Platform,
-  useWindowDimensions,
 } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated, {
@@ -42,7 +41,6 @@ import { useDetailNavigationHeight } from '@/components/DetailNavigationHeader';
 import { FollowButton } from '@/components/FollowButton';
 import { InitialContentReveal } from '@/components/InitialContentReveal';
 import { MoreActionsButton } from '@/components/MoreActionsButton';
-import { useNativeBackHeader } from '@/components/navigation/StackHeaderRow';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { ReadingProgressNotice } from '@/components/ReadingProgressNotice';
 import { ReadingScrollIndicator } from '@/components/ReadingScrollIndicator';
@@ -71,6 +69,7 @@ import {
 import type { AnswerHeaderScrollHandler } from '@/hooks/useAnswerHeaderState';
 import { useDoubleTapAction } from '@/hooks/useDoubleTapAction';
 import { useOptimisticToggle } from '@/hooks/useOptimisticToggle';
+import { usePinnedAnswerTitle } from '@/hooks/usePinnedAnswerTitle';
 import { useProgressiveTailInteraction } from '@/hooks/useProgressiveTailInteraction';
 import { useReadingContentMeasurement } from '@/hooks/useReadingContentMeasurement';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
@@ -81,7 +80,6 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { getAnswerEndorsementsKey } from '@/utils/answerEndorsements';
 import { singleLine } from '@/utils/contentActions';
 import { formatDate } from '@/utils/date';
-import { fitsTwoLines } from '@/utils/inlineTitle';
 import { getZhihuErrorMessage, getZhihuErrorStatus } from '@/utils/zhihuError';
 
 export interface AnswerEndorsementSource {
@@ -89,11 +87,6 @@ export interface AnswerEndorsementSource {
   sessionVersion: number;
   endorsements: readonly unknown[];
 }
-
-const PAGE_PADDING = 20;
-/** Room each floating top button needs beside the title, with its margins. */
-const BAR_BUTTON_SPACE = 56;
-const BAR_TITLE_SIZE = 17;
 
 interface AnswerDetailViewProps {
   id: string;
@@ -224,19 +217,8 @@ export const AnswerDetailView = ({
   const lineHeightScale = useSettingsStore((state) => state.lineHeightScale);
   const dimensions = usePaneDimensions();
   const twoPane = useIsTwoPaneLayout();
-  const { enabled: nativeBack } = useNativeBackHeader();
-  const { fontScale } = useWindowDimensions();
   const title = answer?.question?.title || initialTitle || '加载中...';
-  // A short title shares the row of the back and more buttons. Two panes and
-  // the native bar put other controls there, so they keep it underneath.
-  const titleInBar =
-    !twoPane &&
-    !nativeBack &&
-    fitsTwoLines(
-      title,
-      dimensions.width - insets.left - insets.right - BAR_BUTTON_SPACE * 2,
-      BAR_TITLE_SIZE * fontSizeScale * fontScale,
-    );
+  const titlePinned = usePinnedAnswerTitle();
   // Reserve the visible reading area during the fetch and native layout so
   // the footer does not jump into view before the measured body replaces it.
   const placeholderHeight =
@@ -590,7 +572,7 @@ export const AnswerDetailView = ({
             }}
             onContentSizeChange={handleContentSizeChange}
             contentContainerStyle={{
-              paddingTop: titleInBar ? insets.top : navigationHeight + 4,
+              paddingTop: titlePinned ? navigationHeight : navigationHeight + 4,
               paddingBottom: CONTENT_ACTION_BAR_HEIGHT + 16 + actionBarBottom,
             }}
           >
@@ -605,19 +587,8 @@ export const AnswerDetailView = ({
                 scheduleOnUI(syncHeaderLayout, offset);
               }}
             >
-              <View
-                className="bg-transparent"
-                style={
-                  titleInBar
-                    ? {
-                        minHeight: navigationHeight - insets.top,
-                        justifyContent: 'center',
-                        marginHorizontal: BAR_BUTTON_SPACE - PAGE_PADDING,
-                      }
-                    : undefined
-                }
-              >
-                {/* The button clips its content, so it has to fly along. */}
+              {titlePinned ? null : (
+                /* The button clips its content, so it has to fly along. */
                 <TitleTransitionTarget
                   id={String(questionId || answer?.question?.id || id)}
                   enabled={isFocused}
@@ -632,23 +603,19 @@ export const AnswerDetailView = ({
                     className="bg-transparent"
                   >
                     <Text
-                      style={
-                        titleInBar
-                          ? {
-                              fontSize: BAR_TITLE_SIZE,
-                              lineHeight: 24,
-                              fontWeight: '700',
-                            }
-                          : { fontSize: 21, lineHeight: 29, fontWeight: '700' }
-                      }
+                      style={{
+                        fontSize: 21,
+                        lineHeight: 29,
+                        fontWeight: '700',
+                      }}
                     >
                       {title}
                     </Text>
                   </BouncyButton>
                 </TitleTransitionTarget>
-              </View>
+              )}
               <View
-                className={`flex-row items-center pb-5 justify-between gap-3 bg-transparent ${titleInBar ? 'pt-2' : 'pt-4'}`}
+                className={`flex-row items-center pb-5 justify-between gap-3 bg-transparent ${titlePinned ? 'pt-2' : 'pt-4'}`}
               >
                 <BouncyButton
                   onPress={goToProfile}
