@@ -54,6 +54,7 @@ import Colors from '@/constants/Colors';
 import {
   useIsTwoPaneLayout,
   usePaneDimensions,
+  usePaneEntering,
 } from '@/features/adaptive-layout/PaneContext';
 import { TitleTransitionTarget } from '@/features/adaptive-layout/TitleTransition';
 import {
@@ -214,6 +215,7 @@ export const AnswerDetailView = ({
   const fontSizeScale = useSettingsStore((state) => state.fontSizeScale);
   const lineHeightScale = useSettingsStore((state) => state.lineHeightScale);
   const dimensions = usePaneDimensions();
+  const entering = usePaneEntering();
   const twoPane = useIsTwoPaneLayout();
   // Reserve the visible reading area during the fetch and native layout so
   // the footer does not jump into view before the measured body replaces it.
@@ -726,7 +728,7 @@ export const AnswerDetailView = ({
                     renderPlaceholder={renderContentPlaceholder}
                     progressive
                     canExpandProgressiveTail={tail.canExpandProgressiveTail}
-                    pauseProgressiveTail={!isFocused}
+                    pauseProgressiveTail={!isFocused || entering}
                     onFirstContentLayout={layout.onFirstContentLayout}
                     onLayoutReady={layout.onLayoutReady}
                   />
