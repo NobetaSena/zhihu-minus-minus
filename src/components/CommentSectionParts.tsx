@@ -14,6 +14,7 @@ import {
 } from '@/components/CommentComposer';
 import { CommentContent } from '@/components/CommentContent';
 import { CommentIdentityBadges } from '@/components/CommentIdentityBadges';
+import { useContentCardSurface } from '@/components/contentCardSurface';
 import { LikeButton } from '@/components/LikeButton';
 import { StableAvatar } from '@/components/StableAvatar';
 import {
@@ -101,6 +102,9 @@ export function CommentQuoteCard({
   );
 }
 
+/** Space between a comment card and the screen edge, as for the feed cards. */
+export const COMMENT_CARD_MARGIN = 6;
+
 interface CommentListItemProps {
   item: CommentItem;
   stickers?: Readonly<Record<string, string>>;
@@ -113,6 +117,8 @@ interface CommentListItemProps {
   onPressDelete: (commentId: string | number) => void;
   onLongPress: (item: CommentItem) => void;
   onPressReplies: (item: CommentItem) => void;
+  /** Draw a card on the page background; otherwise a plain row for sheets. */
+  card?: boolean;
 }
 
 export function canDeleteCommentItem(item: CommentItem): boolean {
@@ -132,10 +138,11 @@ export function CommentListItem({
   onPressDelete,
   onLongPress,
   onPressReplies,
+  card = false,
 }: CommentListItemProps) {
   const colorScheme = useColorScheme();
+  const cardSurface = useContentCardSurface({ radius: 12, gap: 8 });
   const borderColor = Colors[colorScheme].border;
-  const surfaceColor = Colors[colorScheme].surface;
   const textSecondary = Colors[colorScheme].textSecondary;
   const dangerColor = Colors[colorScheme].danger;
   const tintColor = useThemeColor({}, 'link');
@@ -145,13 +152,16 @@ export function CommentListItem({
       accessible={false}
       onLongPress={() => onLongPress(item)}
       delayLongPress={400}
-      style={{
-        paddingHorizontal: 15,
-        paddingVertical: 13,
-        borderRadius: 0,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: borderColor,
-      }}
+      style={[
+        { paddingHorizontal: 15, paddingVertical: 13 },
+        card
+          ? [cardSurface, { marginHorizontal: COMMENT_CARD_MARGIN }]
+          : {
+              borderRadius: 0,
+              borderBottomWidth: StyleSheet.hairlineWidth,
+              borderBottomColor: borderColor,
+            },
+      ]}
     >
       <View className="flex-row bg-transparent">
         <BouncyButton
@@ -243,7 +253,7 @@ export function CommentListItem({
               style={{
                 marginTop: 8,
                 borderRadius: 8,
-                backgroundColor: surfaceColor,
+                backgroundColor: Colors[colorScheme].background,
                 overflow: 'hidden',
                 borderWidth: StyleSheet.hairlineWidth,
                 borderColor,
