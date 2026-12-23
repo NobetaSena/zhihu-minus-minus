@@ -101,6 +101,12 @@ export function MyProfileScrollView({
       { scale: avatarMotion.value.scale },
     ],
   }));
+  // The cover reaches the top of the screen: stretch it over the refresh gap.
+  const pullOffset = useSharedValue(0);
+  const headerHeight = useSharedValue(1);
+  const stretchStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 + pullOffset.value / headerHeight.value }],
+  }));
   const headerStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: Math.max(0, scrollY.value - COLLAPSE_DISTANCE) }],
   }));
@@ -131,7 +137,11 @@ export function MyProfileScrollView({
         <AndroidDisplayCutoutProbe onChange={setAndroidCutout} />
       )}
       <Animated.ScrollView
-        style={[styles.scroll, { backgroundColor: colors.background }]}
+        style={[
+          styles.scroll,
+          // The stretched cover is drawn above the scroll view.
+          { backgroundColor: colors.background, overflow: 'visible' },
+        ]}
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={false}
@@ -146,15 +156,26 @@ export function MyProfileScrollView({
             refreshing={refreshing}
             onRefresh={onRefresh}
             topInset={insets.top}
+            pullOffset={pullOffset}
           />
         }
       >
-        <Animated.View style={[styles.header, headerStyle]}>
-          <MyProfileBackdrop
-            coverUrl={coverUrl}
-            blurTarget={blurTarget}
-            backgroundColor={colors.background}
-          />
+        <Animated.View
+          style={[styles.header, headerStyle]}
+          onLayout={({ nativeEvent }) => {
+            headerHeight.value = Math.max(1, nativeEvent.layout.height);
+          }}
+        >
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, styles.stretch, stretchStyle]}
+          >
+            <MyProfileBackdrop
+              coverUrl={coverUrl}
+              blurTarget={blurTarget}
+              backgroundColor={colors.background}
+            />
+          </Animated.View>
           <Pressable
             accessibilityRole={onOpenIdentity ? 'button' : 'header'}
             accessibilityLabel={identityLabel}
@@ -242,6 +263,7 @@ export function MyProfileScrollView({
 }
 
 const styles = StyleSheet.create({
+  stretch: { transformOrigin: 'bottom' },
   scroll: { flex: 1 },
   header: { zIndex: 1 },
   identity: { alignItems: 'center' },
