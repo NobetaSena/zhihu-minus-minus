@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { skipToken, useMutation, useQuery } from '@tanstack/react-query';
-import { useNavigation, useRouter } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import React, { useRef } from 'react';
 import {
   Alert,
@@ -67,6 +67,7 @@ import {
   useAnswerDetailRead,
 } from '@/hooks/useAnswerDetailRead';
 import type { AnswerHeaderScrollHandler } from '@/hooks/useAnswerHeaderState';
+import { useAppRouter as useRouter } from '@/hooks/useAppRouter';
 import { useDoubleTapAction } from '@/hooks/useDoubleTapAction';
 import { useOptimisticToggle } from '@/hooks/useOptimisticToggle';
 import { useProgressiveTailInteraction } from '@/hooks/useProgressiveTailInteraction';

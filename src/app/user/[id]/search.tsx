@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { FlashList } from '@shopify/flash-list';
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import {
   ActivityIndicator,
@@ -20,6 +20,7 @@ import { toProfileSearchFeedItem } from '@/components/profile/profileSearchResul
 import { useProfileSearch } from '@/components/profile/useProfileSearch';
 import { QueryErrorView } from '@/components/QueryErrorView';
 import { Text, useRuntimeThemeColors, View } from '@/components/Themed';
+import { useAppRouter as useRouter } from '@/hooks/useAppRouter';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import {
   type AnswerReadingContext,

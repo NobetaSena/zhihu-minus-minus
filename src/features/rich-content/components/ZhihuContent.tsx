@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import { type Href, useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import React, {
   useCallback,
   useEffect,
@@ -33,6 +33,7 @@ import {
 } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import { usePaneActive } from '@/features/adaptive-layout/PaneContext';
+import { useAppRouter as useRouter } from '@/hooks/useAppRouter';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import type {
   ZhihuSegmentInfo,

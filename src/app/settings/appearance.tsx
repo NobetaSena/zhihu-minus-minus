@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { type Href, Stack, useRouter } from 'expo-router';
+import { type Href, Stack } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutAnimation,
@@ -34,6 +34,7 @@ import {
   UNREAD_BADGE_STYLE_OPTIONS,
 } from '@/constants/theme';
 import type { RichContentRenderer } from '@/features/rich-content';
+import { useAppRouter as useRouter } from '@/hooks/useAppRouter';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { contrastingText } from '@/utils/colorContrast';
 

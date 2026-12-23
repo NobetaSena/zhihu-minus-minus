@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Image, Text as NativeText } from 'react-native';
 import type { CommentStickers } from '@/api/zhihu/comment';
 import { BouncyButton } from '@/components/BouncyButton';
 import { ImagePreviewModal } from '@/components/ImagePreviewModal';
+import { useAppRouter as useRouter } from '@/hooks/useAppRouter';
 import { parseCommentContent } from '@/utils/commentContent';
 import { getCachedImageSource } from '@/utils/imageSource';
 import { Text, useThemeColor, View } from './Themed';
