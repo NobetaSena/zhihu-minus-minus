@@ -11,7 +11,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import React, {
   useCallback,
-  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -78,8 +77,8 @@ import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { NativeGlassStackContext } from '@/features/adaptive-layout/NativeBackProvider';
 import {
-  usePaneActive,
   usePaneDimensions,
+  useSettledPaneActive,
 } from '@/features/adaptive-layout/PaneContext';
 import { hasReusableAnswerDetail } from '@/features/rich-content';
 import { useCollapsibleChromeScroll } from '@/hooks/useCollapsibleChromeScroll';
@@ -195,12 +194,9 @@ const MIN_RENDERABLE_ITEMS = 8;
 const MAX_AUTO_FETCH_ROUNDS = 3;
 const MIN_REFRESH_INDICATOR_MS = 500;
 
-/**
- * 点开帖子时，新页的挂载和首页的「被盖住了」原本挤在同一次渲染里，首页整个重算一遍，
- * 页面就晚一截才滑出来。首页晚一拍再处理，新页先出来。
- */
+/** 首页很大，重算一遍不便宜：等新页滑到位再停下来，不挡在打开动画前面。 */
 export default function HomeScreen() {
-  const isFocused = useDeferredValue(usePaneActive());
+  const isFocused = useSettledPaneActive();
   return <HomeContent isFocused={isFocused} />;
 }
 
