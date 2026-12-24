@@ -193,6 +193,7 @@ export function UserPublishedStream({
           }
           ListFooterComponent={
             <ListFooter
+              cardGap={8}
               count={rows.length}
               endTextFrom={4}
               loading={isFetchingNextPage}

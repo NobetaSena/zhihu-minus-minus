@@ -1445,6 +1445,7 @@ const FeedList = React.forwardRef<
               )
             ) : (
               <ListFooter
+                cardGap={8}
                 count={flattenedData.length}
                 loading={isFetchingNextPage || isPendingIntent}
                 hasMore={hasNextPage}

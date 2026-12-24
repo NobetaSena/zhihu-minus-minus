@@ -146,6 +146,7 @@ export default function MyLikesScreen() {
         )}
         ListFooterComponent={
           <ListFooter
+            cardGap={10}
             count={listItems.length}
             loading={isFetchingNextPage}
             hasMore={hasNextPage}

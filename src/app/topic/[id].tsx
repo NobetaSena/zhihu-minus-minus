@@ -351,6 +351,7 @@ export default function TopicDetail() {
         refreshing={refreshing}
         ListFooterComponent={
           <ListFooter
+            cardGap={8}
             count={items.length}
             endTextFrom={4}
             loading={isFetchingNextPage}

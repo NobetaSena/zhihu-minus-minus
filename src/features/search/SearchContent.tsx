@@ -725,6 +725,14 @@ export function SearchContent({
             onEndReachedThreshold: 0.5,
             ListFooterComponent: (
               <ListFooter
+                cardGap={
+                  displayedResults.some(
+                    (entry) =>
+                      !isCollapsedGroup(entry) && entry.item.type === 'peoples',
+                  )
+                    ? 0
+                    : 8
+                }
                 count={displayedResults.length}
                 loading={isFetchingNextPage}
                 hasMore={hasNextPage}

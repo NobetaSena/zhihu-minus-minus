@@ -947,6 +947,7 @@ export default function QuestionDetail() {
           }
           ListFooterComponent={
             <ListFooter
+              cardGap={10}
               count={displayedAnswers.length}
               endTextFrom={3}
               loading={isFetchingNextPage}
