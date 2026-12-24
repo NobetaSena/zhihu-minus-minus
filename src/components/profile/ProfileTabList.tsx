@@ -347,6 +347,7 @@ export const ProfileTabList = forwardRef<
       onEndReachedThreshold={0.4}
       refreshControl={
         <ListRefreshControl
+          loading={query.isLoading || hideInitialLoadingIndicator}
           refreshing={refreshing}
           onRefresh={handleRefresh}
           indicatorTop={headerHeight}

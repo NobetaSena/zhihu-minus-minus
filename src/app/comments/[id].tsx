@@ -295,6 +295,7 @@ export default function CommentScreen() {
           {...({ estimatedItemSize: 120 } as object)}
           refreshControl={
             <ListRefreshControl
+              loading={isLoading}
               refreshing={refreshing}
               onRefresh={() => void refresh()}
             />

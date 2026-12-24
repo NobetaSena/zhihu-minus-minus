@@ -460,6 +460,7 @@ export default function FollowingScreen() {
                 }}
                 refreshControl={
                   <ListRefreshControl
+                    loading={query.isLoading}
                     refreshing={query.isRefetching}
                     onRefresh={() =>
                       void refreshInfiniteQuery(

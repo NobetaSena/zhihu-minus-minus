@@ -287,6 +287,7 @@ export default function NotificationScreen() {
         }}
         refreshControl={
           <ListRefreshControl
+            loading={isLoading}
             refreshing={refreshing}
             onRefresh={handleRefresh}
           />

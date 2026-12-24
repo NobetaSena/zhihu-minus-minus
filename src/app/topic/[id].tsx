@@ -352,6 +352,12 @@ export default function TopicDetail() {
         onEndReachedThreshold={0.5}
         refreshControl={
           <ListRefreshControl
+            loading={
+              topicLoading ||
+              (activeTab === 'structure'
+                ? parentsLoading || childrenLoading || bestAnswerersLoading
+                : feedLoading)
+            }
             refreshing={refreshing}
             onRefresh={handleRefresh}
           />

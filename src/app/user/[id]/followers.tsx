@@ -56,6 +56,7 @@ export default function FollowersScreen() {
         }}
         refreshControl={
           <ListRefreshControl
+            loading={isLoading}
             refreshing={isRefetching}
             onRefresh={() =>
               void refreshInfiniteQuery(

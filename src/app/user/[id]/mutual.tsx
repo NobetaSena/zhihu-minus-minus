@@ -53,6 +53,7 @@ export default function MutualFollowersScreen() {
         }}
         refreshControl={
           <ListRefreshControl
+            loading={isLoading}
             refreshing={isRefetching}
             onRefresh={() =>
               void refreshInfiniteQuery(

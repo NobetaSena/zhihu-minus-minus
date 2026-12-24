@@ -129,6 +129,7 @@ export default function CollectionDetailScreen() {
         }}
         refreshControl={
           <ListRefreshControl
+            loading={isLoading}
             refreshing={refreshing}
             onRefresh={() => void refresh()}
           />

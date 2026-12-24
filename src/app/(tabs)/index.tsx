@@ -1156,6 +1156,7 @@ const FeedList = React.forwardRef<
       isFeedLoading ||
       (isPending && isPaused) ||
       (!cookies && !guestCookieReady);
+    const ringWhenEmpty = isLoading || isRefetching;
     const fetchNextPage = useFeedPageReadTouch(
       feedQueryKey,
       fetchNextFeedPage,
@@ -1320,7 +1321,11 @@ const FeedList = React.forwardRef<
 
     return (
       <PullToRefresh
-        enabled={isActive}
+        // 空列表正中已经有一个圈时不能再拉出一个；拉出来的那次由下拉的圈显示。
+        enabled={
+          isActive &&
+          (isRefreshing || flattenedData.length > 0 || !ringWhenEmpty)
+        }
         indicatorTop={contentTop}
         onRefresh={handleRefresh}
         refreshing={isRefreshing}
@@ -1445,7 +1450,7 @@ const FeedList = React.forwardRef<
             ) : null
           }
           ListEmptyComponent={
-            isRefreshing ? null : isLoading || isRefetching ? (
+            isRefreshing ? null : ringWhenEmpty ? (
               <View className="flex-1 items-center justify-center mt-[100px] bg-transparent">
                 <ThemedLoadingIndicator size={36} color={tintColor} />
               </View>

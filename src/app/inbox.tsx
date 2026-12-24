@@ -129,6 +129,7 @@ export default function InboxScreen() {
         }}
         refreshControl={
           <ListRefreshControl
+            loading={isLoading}
             refreshing={refreshing}
             onRefresh={handleRefresh}
           />

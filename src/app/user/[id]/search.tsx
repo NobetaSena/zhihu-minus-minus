@@ -210,6 +210,7 @@ function ProfileSearchScreen({ id }: { id: string }) {
           onEndReachedThreshold={0.5}
           refreshControl={
             <ListRefreshControl
+              loading={search.pending || search.isLoading}
               refreshing={search.refreshing}
               onRefresh={() => {
                 if (search.pending || refreshPending.current) return;
