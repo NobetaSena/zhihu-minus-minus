@@ -192,7 +192,7 @@ export default function TopicDetail() {
 
     return (
       <View type="surface" className="pb-4">
-        <View className="flex-row p-5 items-center bg-transparent">
+        <View className="flex-row p-5 items-center gap-4 bg-transparent">
           {topicAvatarUrl ? (
             <BouncyButton
               accessibilityRole="button"
@@ -214,7 +214,7 @@ export default function TopicDetail() {
               resizeMode="cover"
             />
           )}
-          <View className="ml-4 flex-1 bg-transparent">
+          <View className="flex-1 bg-transparent">
             <Text className="text-xl font-bold">{topic.name}</Text>
             <Text type="secondary" className="text-sm mt-1">
               {topic.followers_count} 关注 · {topic.best_answers_count} 精华

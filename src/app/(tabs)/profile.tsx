@@ -526,13 +526,13 @@ export default function ProfileScreen({
                 <BouncyButton
                   onPress={() => handleSwitchAccount(index)}
                   disabled={sessionChanging}
-                  className="flex-row items-center py-4 flex-1 border-b border-gray-100 dark:border-gray-800 bg-transparent"
+                  className="flex-row items-center py-4 gap-4 flex-1 border-b border-gray-100 dark:border-gray-800 bg-transparent"
                 >
                   <StableAvatar
                     uri={account.me?.avatar_url}
                     className="w-12 h-12 rounded-full bg-surface-tertiary dark:bg-surface-tertiary-dark"
                   />
-                  <View className="flex-1 ml-4 bg-transparent">
+                  <View className="flex-1 bg-transparent">
                     <View className="flex-row items-center bg-transparent">
                       <Text className="text-base font-bold">
                         {account.me?.name}
@@ -584,12 +584,12 @@ export default function ProfileScreen({
               <BouncyButton
                 onPress={() => handleSwitchAccount(-1)}
                 disabled={sessionChanging}
-                className="flex-row items-center py-4 flex-1 border-b border-gray-100 dark:border-gray-800 bg-transparent"
+                className="flex-row items-center py-4 gap-4 flex-1 border-b border-gray-100 dark:border-gray-800 bg-transparent"
               >
                 <View className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 justify-center items-center">
                   <Ionicons name="person-outline" size={24} color="#666" />
                 </View>
-                <View className="flex-1 ml-4 bg-transparent">
+                <View className="flex-1 bg-transparent">
                   <View className="flex-row items-center bg-transparent">
                     <Text className="text-base font-bold">
                       游客模式 (未登录)
@@ -696,7 +696,7 @@ function MenuItem({
   return (
     <BouncyButton
       onPress={onPress}
-      className="flex-row items-center justify-between py-3.5 px-4"
+      className="flex-row items-center justify-between gap-3 py-3.5 px-4"
     >
       <View className="flex-row items-center flex-1 bg-transparent">
         <View
@@ -717,7 +717,7 @@ function MenuItem({
       {right ? (
         right
       ) : (
-        <View className="flex-row items-center bg-transparent ml-2">
+        <View className="flex-row items-center bg-transparent">
           <Ionicons
             name="chevron-forward"
             size={16}

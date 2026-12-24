@@ -515,10 +515,7 @@ export default function ArticleDetail() {
               paddingTop: isDaily ? 0 : insets.top + 60,
               paddingBottom: isDaily
                 ? 100 + insets.bottom
-                : CONTENT_ACTION_BAR_HEIGHT +
-                  56 +
-                  actionBarBottom -
-                  ARTICLE_ACTION_BAR_OFFSET,
+                : CONTENT_ACTION_BAR_HEIGHT + 24 + actionBarBottom,
             }}
           >
             {isDaily ? (
@@ -561,7 +558,7 @@ export default function ArticleDetail() {
                 </View>
               </Pressable>
             ) : (
-              <View className="p-5 pt-[10px]">
+              <View className="px-5 pt-[10px] pb-1">
                 <TitleTransitionTarget id={String(id)}>
                   <Text
                     className="font-bold mb-5"
@@ -570,7 +567,7 @@ export default function ArticleDetail() {
                     {data.title}
                   </Text>
                 </TitleTransitionTarget>
-                <View className="flex-row items-center justify-between bg-transparent mt-2">
+                <View className="flex-row items-center justify-between gap-3 bg-transparent mt-2">
                   <BouncyButton
                     onPress={goToProfile}
                     className="flex-row items-center flex-1 bg-transparent"
@@ -633,7 +630,7 @@ export default function ArticleDetail() {
                 <Text className="text-sm font-bold mb-3">收录于专栏</Text>
                 <BouncyButton
                   onPress={() => router.push(`/column/${columnCard.id}`)}
-                  className="flex-row items-center p-4 rounded-xl border"
+                  className="flex-row items-center p-4 gap-3 rounded-xl border"
                   style={{
                     borderColor: Colors[colorScheme].border,
                     backgroundColor: Colors[colorScheme].surface,
@@ -644,7 +641,7 @@ export default function ArticleDetail() {
                     source={getCachedImageSource(columnCard.image_url)}
                     className="w-12 h-12 rounded-lg"
                   />
-                  <View className="flex-1 ml-3 bg-transparent">
+                  <View className="flex-1 bg-transparent">
                     <Text className="text-base font-bold" numberOfLines={1}>
                       {columnCard.title}
                     </Text>
@@ -673,7 +670,7 @@ export default function ArticleDetail() {
               <View className="px-5">
                 <Text
                   type="secondary"
-                  className="text-[#bbb] text-[13px] mt-[30px] italic pb-5"
+                  className="text-[#bbb] text-[13px] mt-1 italic"
                 >
                   发布于 {formatDate(zhihuData.created)}
                 </Text>

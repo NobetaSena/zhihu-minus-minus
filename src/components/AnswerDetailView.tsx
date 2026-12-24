@@ -622,7 +622,7 @@ export const AnswerDetailView = ({
                   </View>
                 </TitleTransitionTarget>
               </BouncyButton>
-              <View className="flex-row items-center pt-4 pb-5 justify-between gap-3 bg-transparent">
+              <View className="flex-row items-center pt-4 pb-3 justify-between gap-2.5 bg-transparent">
                 <BouncyButton
                   onPress={goToProfile}
                   className="flex-row items-center flex-1 bg-transparent"
