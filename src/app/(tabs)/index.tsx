@@ -11,6 +11,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import React, {
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -194,11 +195,23 @@ const MIN_RENDERABLE_ITEMS = 8;
 const MAX_AUTO_FETCH_ROUNDS = 3;
 const MIN_REFRESH_INDICATOR_MS = 500;
 
+/**
+ * 点开帖子时，新页的挂载和首页的「被盖住了」原本挤在同一次渲染里，首页整个重算一遍，
+ * 页面就晚一截才滑出来。首页晚一拍再处理，新页先出来。
+ */
 export default function HomeScreen() {
+  const isFocused = useDeferredValue(usePaneActive());
+  return <HomeContent isFocused={isFocused} />;
+}
+
+const HomeContent = React.memo(function HomeContent({
+  isFocused,
+}: {
+  isFocused: boolean;
+}) {
   const { width: paneWidth } = usePaneDimensions();
 
   const insets = useSafeAreaInsets();
-  const isFocused = usePaneActive();
   const colorScheme = useColorScheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string }>();
@@ -782,7 +795,7 @@ export default function HomeScreen() {
       )}
     </View>
   );
-}
+});
 
 const _AnimatedIcon = Animated.createAnimatedComponent(Ionicons);
 
