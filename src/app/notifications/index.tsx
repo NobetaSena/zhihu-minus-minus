@@ -14,7 +14,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   View as NativeView,
-  ScrollView,
   StyleSheet,
 } from 'react-native';
 import PagerView, {
@@ -37,6 +36,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useStickerCatalogue } from '@/hooks/useCommentQueries';
 import { useRefreshAction } from '@/hooks/useRefreshAction';
+import { useTabStripFollow } from '@/hooks/useTabStripFollow';
 import type { ZhihuNotificationItem } from '@/types/zhihu';
 import {
   getNotificationPath,
@@ -76,6 +76,7 @@ export default function NotificationScreen() {
     },
     ['onPageScroll'],
   );
+  const tabStrip = useTabStripFollow(pagerProgress, NOTIFICATION_TYPES.length);
   const selectPage = (index: number) => {
     setSelectedIndex(index);
     setVisited((previous) =>
@@ -125,10 +126,17 @@ export default function NotificationScreen() {
           borderBottomColor: borderColor,
         }}
       >
-        <ScrollView
+        <Animated.ScrollView
+          ref={tabStrip.scrollRef}
           horizontal
           accessibilityRole="tablist"
           showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={tabStrip.onScroll}
+          onLayout={(event) =>
+            tabStrip.setViewportWidth(event.nativeEvent.layout.width)
+          }
+          onContentSizeChange={tabStrip.setContentWidth}
           contentContainerStyle={{
             paddingHorizontal: 10,
             alignItems: 'center',
@@ -141,13 +149,14 @@ export default function NotificationScreen() {
               label={type.label}
               selected={selectedIndex === index}
               progress={pagerProgress}
+              onMeasure={tabStrip.setTabLayout}
               onPress={() => {
                 pagerRef.current?.setPage(index);
                 selectPage(index);
               }}
             />
           ))}
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
 
       <AnimatedPagerView
@@ -174,12 +183,14 @@ function NotificationTab({
   label,
   selected,
   progress,
+  onMeasure,
   onPress,
 }: {
   index: number;
   label: string;
   selected: boolean;
   progress: SharedValue<number>;
+  onMeasure: (index: number, x: number, width: number) => void;
   onPress: () => void;
 }) {
   const primaryColor = useThemeColor({}, 'primary');
@@ -200,6 +211,13 @@ function NotificationTab({
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
+      onLayout={(event) =>
+        onMeasure(
+          index,
+          event.nativeEvent.layout.x,
+          event.nativeEvent.layout.width,
+        )
+      }
       className="px-4 py-1.5 mx-1 rounded-full overflow-hidden"
     >
       <Animated.View
