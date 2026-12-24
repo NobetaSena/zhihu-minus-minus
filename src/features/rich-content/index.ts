@@ -8,6 +8,7 @@ export {
   CollapsibleRichContent,
   type CollapsibleRichContentProps,
 } from './components/CollapsibleRichContent';
+export { RichContentWarmup } from './components/RichContentWarmup';
 export { LinkCard, ZhihuContent } from './components/ZhihuContent';
 export type { ZhihuDOMContentProps } from './components/ZhihuDOMContent';
 export {
