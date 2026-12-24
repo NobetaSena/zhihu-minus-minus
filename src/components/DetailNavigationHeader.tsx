@@ -34,10 +34,6 @@ interface DetailNavigationHeaderProps {
   moreAlwaysVisible?: boolean;
   /** Keep both actions legible over an answer while its compact title is hidden. */
   floatingActions?: boolean;
-  author?: {
-    name: string;
-    onPress: () => void;
-  };
   testID?: string;
 }
 
@@ -52,7 +48,6 @@ export function DetailNavigationHeader({
   onMore,
   moreAlwaysVisible = false,
   floatingActions = false,
-  author,
   testID,
 }: DetailNavigationHeaderProps) {
   const insets = useSafeAreaInsets();
@@ -120,18 +115,6 @@ export function DetailNavigationHeader({
           {title}
         </Text>
       </BouncyButton>
-      {author ? (
-        <BouncyButton
-          accessibilityRole="button"
-          accessibilityLabel={`查看 ${author.name} 的主页`}
-          onPress={author.onPress}
-          style={styles.author}
-        >
-          <Text type="secondary" numberOfLines={1} style={styles.authorName}>
-            {author.name}
-          </Text>
-        </BouncyButton>
-      ) : null}
     </Animated.View>
   );
 
@@ -248,13 +231,4 @@ const styles = StyleSheet.create({
   },
   titleButton: { alignSelf: 'stretch' },
   title: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
-  author: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    gap: 5,
-    paddingTop: 2,
-  },
-  authorName: { flexShrink: 1, fontSize: 12, lineHeight: 18 },
 });
