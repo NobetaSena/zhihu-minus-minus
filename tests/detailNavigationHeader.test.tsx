@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { Dimensions, type ImageProps, StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { DetailNavigationHeader } from '../src/components/DetailNavigationHeader';
 import { NativeBackContext } from '../src/components/navigation/StackHeaderRow';
 
