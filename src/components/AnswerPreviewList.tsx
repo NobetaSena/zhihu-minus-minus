@@ -32,7 +32,6 @@ import {
   AnswerPreviewStage,
   AnswerSlideRow,
   AnswerSlideSurface,
-  AnswerSlideTail,
   useAnswerPreviewMotion,
   useAnswerSlide,
 } from '@/components/answerPreviewMotion';
@@ -54,6 +53,7 @@ import { Text, useRuntimeThemeColors, View } from '@/components/Themed';
 import { usePaneRouter as useRouter } from '@/features/adaptive-layout/usePaneRouter';
 import {
   CollapseMotionContext,
+  CollapseSlideView,
   ZhihuStructuredContent,
 } from '@/features/rich-content';
 import { useAnswerPreviewAutoLoad } from '@/hooks/useAnswerPreviewAutoLoad';
@@ -355,7 +355,7 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
         onLayout={onFooterLayout}
         className="mt-2 bg-transparent"
       >
-        <AnswerSlideTail slide={slide}>
+        <CollapseSlideView slide={slide}>
           <FeedCardActionRow
             id={item.id}
             voteCount={item.voteup_count}
@@ -373,7 +373,7 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
             }
             onMore={onMore}
           />
-        </AnswerSlideTail>
+        </CollapseSlideView>
       </NativeView>
     </NativeView>
   );
