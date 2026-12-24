@@ -75,6 +75,9 @@ export interface ProfileTabListProps {
   emptyState?: ReactNode;
   /** Keep initial profile placeholders still while the member details load. */
   hideInitialLoadingIndicator?: boolean;
+  /** 头部停在半路时自己收放到位；头部没有渐变的页面不需要。 */
+  settleHeader?: boolean;
+  getItemType?: (item: unknown) => string;
 }
 
 interface PendingScroll {
@@ -102,6 +105,8 @@ export const ProfileTabList = forwardRef<
     listHeader,
     emptyState,
     hideInitialLoadingIndicator = false,
+    settleHeader: settles = true,
+    getItemType,
   },
   ref,
 ) {
@@ -248,10 +253,10 @@ export const ProfileTabList = forwardRef<
   const getSettleOffset = useCallback(
     (offset: number, movedDown: boolean) =>
       // 展开长简介后头部超过一屏，要能停在中间慢慢读
-      headerHeight > viewportHeight
+      !settles || headerHeight > viewportHeight
         ? null
         : getProfileHeaderSettleOffset(offset, collapseDistance, movedDown),
-    [collapseDistance, headerHeight, viewportHeight],
+    [collapseDistance, headerHeight, settles, viewportHeight],
   );
 
   settleHeaderRef.current = (offset, movedDown) => {
@@ -416,6 +421,7 @@ export const ProfileTabList = forwardRef<
       data={query.data}
       renderItem={({ item }: { item: unknown }) => <>{renderItem(item)}</>}
       keyExtractor={keyExtractor}
+      getItemType={getItemType}
       contentContainerStyle={{
         paddingTop: headerHeight,
         minHeight: getProfileMinContentHeight(viewportHeight, collapseDistance),
