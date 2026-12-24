@@ -628,7 +628,7 @@ const FeedCardComponent = ({
 
         {/* 话题标签 */}
         {item.topics && item.topics.length > 0 && (
-          <View className="flex-row flex-wrap mb-2 bg-transparent">
+          <View className="flex-row flex-wrap gap-x-2 gap-y-1 mb-1 bg-transparent">
             {item.topics.map((topic) => (
               <BouncyButton
                 key={topic.id}
@@ -638,7 +638,7 @@ const FeedCardComponent = ({
                     params: { id: topic.id },
                   })
                 }
-                className="px-2 py-0.5 rounded-sm mr-2 mb-1"
+                className="px-2 py-0.5 rounded-sm"
                 style={{ backgroundColor: 'rgba(0,0,132,0.05)' }}
               >
                 <Text className="text-[11px] text-tertiary dark:text-tertiary-dark">
