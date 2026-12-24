@@ -5,6 +5,7 @@ import { Modal, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { useVerificationStore } from '@/store/useVerificationStore';
+import { AppToastHost } from './AppToastHost';
 import { BouncyButton } from './BouncyButton';
 import { Text, useRuntimeThemeColors, View } from './Themed';
 
@@ -59,6 +60,7 @@ export const VerificationModal = () => {
           startInLoadingState={true}
           incognito={false} // 不要用无痕，这样验证后的 cookie 才能保存到系统
         />
+        <AppToastHost />
       </SafeAreaView>
     </Modal>
   );

@@ -13,8 +13,12 @@ import {
 } from '@/components/surfaces/FloatingSurface';
 import { useRuntimeThemeColors } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
+import {
+  CONTENT_ACTION_BAR_HEIGHT,
+  getContentActionBarBottom,
+} from './contentActionBarLayout';
 
-export const CONTENT_ACTION_BAR_HEIGHT = 52;
+export { CONTENT_ACTION_BAR_HEIGHT, getContentActionBarBottom };
 
 export interface ContentActionBarProps {
   bottomInset: number;
@@ -28,14 +32,6 @@ export interface ContentActionBarProps {
   visible?: boolean;
   shrinkLeading?: boolean;
   interactiveGlass?: boolean;
-}
-
-/** Preserve safe-area clearance, then raise the floating bar by 20. */
-export function getContentActionBarBottom(
-  bottomInset: number,
-  bottomOffset = 0,
-): number {
-  return Math.max(bottomInset + bottomOffset, 12) + 12;
 }
 
 /** Common floating surface; supports unified bar (Variant A) or floating islands (Variant B). */
