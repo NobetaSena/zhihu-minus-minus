@@ -57,7 +57,10 @@ import { StableAvatar } from '@/components/StableAvatar';
 import { Text, useThemeColor, View } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
-import { usePaneDimensions } from '@/features/adaptive-layout/PaneContext';
+import {
+  usePaneDimensions,
+  usePaneEntering,
+} from '@/features/adaptive-layout/PaneContext';
 import { PaneReadingToggle } from '@/features/adaptive-layout/PaneReadingToggle';
 import { TitleTransitionTarget } from '@/features/adaptive-layout/TitleTransition';
 import {
@@ -172,6 +175,7 @@ export default function ArticleDetail() {
 
   const articleContent = isDaily ? dailyData?.body : zhihuData?.content;
   const { width, fontScale } = usePaneDimensions();
+  const entering = usePaneEntering();
   const fontSizeScale = useSettingsStore((state) => state.fontSizeScale);
   const lineHeightScale = useSettingsStore((state) => state.lineHeightScale);
   const renderer = useSettingsStore((state) => state.richContentRenderer);
@@ -620,6 +624,7 @@ export default function ArticleDetail() {
                   type="article"
                   variant={isDaily ? 'daily' : 'default'}
                   progressive
+                  pauseProgressiveTail={entering}
                   canExpandProgressiveTail={tail.canExpandProgressiveTail}
                   onFirstContentLayout={layout.onFirstContentLayout}
                   onLayoutReady={layout.onLayoutReady}
