@@ -55,6 +55,9 @@ import { formatDate } from '@/utils/date';
 import { buildZhihuContent, buildZhihuImageHtml } from '@/utils/zhihuContent';
 import { getZhihuErrorMessage } from '@/utils/zhihuError';
 
+/** 输入框上方自带的留白。列表底部不再算它，末尾的文字才上下居中。 */
+const INPUT_BAR_GAP = 8;
+
 export default function ReplyDetailScreen() {
   const { id, parent, resourceId, resourceType } = useLocalSearchParams<{
     id: string;
@@ -497,7 +500,7 @@ export default function ReplyDetailScreen() {
           ListHeaderComponent={renderHeader}
           {...({ estimatedItemSize: 100 } as object)}
           contentContainerStyle={{
-            paddingBottom: inputBarHeight,
+            paddingBottom: Math.max(0, inputBarHeight - INPUT_BAR_GAP),
           }}
           onRefresh={() => void refresh()}
           refreshing={refreshing}
@@ -548,7 +551,7 @@ export default function ReplyDetailScreen() {
             left: 0,
             right: 0,
             paddingHorizontal: 15,
-            paddingTop: 8,
+            paddingTop: INPUT_BAR_GAP,
           },
           inputBarAnimatedStyle,
         ]}
