@@ -604,7 +604,9 @@ export function AnswerPreviewList({
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       answerMotion.noteScroll(event);
-      headerState.onScrollOffset(event.nativeEvent.contentOffset.y);
+      // The title changes together with the list, not before it.
+      if (!answerMotion.announcing.current)
+        headerState.onScrollOffset(event.nativeEvent.contentOffset.y);
       floatingBar.onScroll(event);
       autoLoad.onScroll(event);
       collapseAnswer.onScroll(
@@ -618,6 +620,7 @@ export function AnswerPreviewList({
       autoLoad.onScroll,
       collapseAnswer.onScroll,
       answerMotion.noteScroll,
+      answerMotion.announcing,
     ],
   );
   const handleScrollEnd = useCallback(
