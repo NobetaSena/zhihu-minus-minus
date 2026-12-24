@@ -11,6 +11,8 @@ export interface AnswerPreviewPlainBodyProps {
   onExpandedChange: (expanded: boolean) => void;
   onRefresh: () => void;
   footerContent?: ReactNode;
+  /** Width of the text inside the card, so it needn't be measured first. */
+  contentWidth?: number;
 }
 
 /** Keep the original renderer and metadata while clipping the collapsed preview. */
@@ -21,6 +23,7 @@ export function AnswerPreviewPlainBody({
   onExpandedChange,
   onRefresh,
   footerContent,
+  contentWidth,
 }: AnswerPreviewPlainBodyProps) {
   const html = typeof item.content === 'string' ? item.content : undefined;
   const contentArray =
@@ -54,6 +57,7 @@ export function AnswerPreviewPlainBody({
             linkCardInfo={item.linkCardInfo}
             selectable
             progressive
+            initialContentWidth={contentWidth}
             onRefresh={onRefresh}
           />
         </View>

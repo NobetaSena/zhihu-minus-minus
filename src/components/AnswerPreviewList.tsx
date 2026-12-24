@@ -43,6 +43,7 @@ import { QueryErrorView } from '@/components/QueryErrorView';
 import { ShareMenu } from '@/components/ShareMenu';
 import { StableAvatar } from '@/components/StableAvatar';
 import { Text, useRuntimeThemeColors, View } from '@/components/Themed';
+import { usePaneDimensions } from '@/features/adaptive-layout/PaneContext';
 import { usePaneRouter as useRouter } from '@/features/adaptive-layout/usePaneRouter';
 import { ZhihuStructuredContent } from '@/features/rich-content';
 import { useAnswerPreviewAutoLoad } from '@/hooks/useAnswerPreviewAutoLoad';
@@ -84,6 +85,8 @@ let initialContentSequence = 0;
 const DEFAULT_ANSWER_CONTEXT: AnswerReadingContext = { scene: 'unknown' };
 /** Space between answer cards; also kept above a card scrolled under the header. */
 const CARD_GAP = 8;
+const LIST_PADDING = 6;
+const CARD_PADDING = 12;
 
 /** Cache identity is local; neither prose nor opaque continuation URLs become keys. */
 function initialContentId(content: StructuredContent): number {
@@ -188,6 +191,7 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
 }: AnswerPreviewCardProps) {
   const router = useRouter();
   const surface = useContentCardSurface({ radius: 16, gap: CARD_GAP });
+  const { width } = usePaneDimensions();
   const footerRef = useCallback(
     (view: ViewInstance | null) => onFooterRef(item.id, view),
     [item.id, onFooterRef],
@@ -203,7 +207,7 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
   ) : undefined;
 
   return (
-    <View style={[{ padding: 12 }, surface]}>
+    <View style={[{ padding: CARD_PADDING }, surface]}>
       {showQuestion ? (
         <BouncyButton
           accessibilityRole="link"
@@ -278,6 +282,7 @@ const AnswerPreviewCard = React.memo(function AnswerPreviewCard({
           onExpandedChange={onExpandedChange}
           onRefresh={onRefresh}
           footerContent={footerContent}
+          contentWidth={width - (LIST_PADDING + CARD_PADDING) * 2}
         />
       )}
       <NativeView
@@ -691,7 +696,7 @@ export function AnswerPreviewList({
           isCollapsedGroup(item) ? 'collapsed' : item.type
         }
         contentContainerStyle={{
-          paddingHorizontal: 6,
+          paddingHorizontal: LIST_PADDING,
           paddingTop: insets.top + navigationHeight + 4,
           paddingBottom: actionBarBottom + CONTENT_ACTION_BAR_HEIGHT + 20,
         }}
