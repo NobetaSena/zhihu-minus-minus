@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useMemo, useState } from 'react';
-import { ActivityIndicator, Image } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet } from 'react-native';
 import type { FeedItem } from '@/api/zhihu/feed';
 import {
   followTopic,
@@ -379,11 +379,15 @@ function TopicStructureView({
   bestAnswerers: ZhihuBestAnswerer[];
 }) {
   const router = useRouter();
+  const sectionBorder = {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: useThemeColor({}, 'border'),
+  };
 
   return (
     <View className="bg-transparent pb-10">
       {bestAnswerers.length > 0 && (
-        <View className="px-5 py-4 bg-transparent border-b border-gray-100 dark:border-gray-800">
+        <View className="px-5 py-4 bg-transparent" style={sectionBorder}>
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-base font-bold">最佳回答者</Text>
           </View>
@@ -429,7 +433,7 @@ function TopicStructureView({
       )}
 
       {parents.length > 0 && (
-        <View className="px-5 py-4 bg-transparent border-b border-gray-100 dark:border-gray-800">
+        <View className="px-5 py-4 bg-transparent" style={sectionBorder}>
           <Text className="text-base font-bold mb-3">父话题</Text>
           <View className="flex-row flex-wrap bg-transparent">
             {parents.map((topic) => (
