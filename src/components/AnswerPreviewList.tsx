@@ -603,6 +603,7 @@ export function AnswerPreviewList({
   }, []);
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      answerMotion.noteScroll(event);
       headerState.onScrollOffset(event.nativeEvent.contentOffset.y);
       floatingBar.onScroll(event);
       autoLoad.onScroll(event);
@@ -616,6 +617,7 @@ export function AnswerPreviewList({
       floatingBar.onScroll,
       autoLoad.onScroll,
       collapseAnswer.onScroll,
+      answerMotion.noteScroll,
     ],
   );
   const handleScrollEnd = useCallback(
