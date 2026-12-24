@@ -52,6 +52,7 @@ import {
   QuestionDetailSummary,
   useShortQuestionDetail,
 } from '@/components/QuestionDetailContent';
+import { QuestionReadReport } from '@/components/ReadReports';
 import { ShareMenu } from '@/components/ShareMenu';
 import { StableAvatar } from '@/components/StableAvatar';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -65,7 +66,6 @@ import { useContentListFilter } from '@/hooks/useContentListFilter';
 import { useDetailHeaderState } from '@/hooks/useDetailHeaderState';
 import { useGestureScrollView } from '@/hooks/useGestureScrollView';
 import { useOptimisticToggle } from '@/hooks/useOptimisticToggle';
-import { useQuestionRead } from '@/hooks/useQuestionRead';
 import { useScrollHeaderAnim } from '@/hooks/useScrollAnimation';
 import { getAuthSessionVersion, useAuthStore } from '@/store/useAuthStore';
 import { useCollectionStore } from '@/store/useCollectionStore';
@@ -481,7 +481,6 @@ export default function QuestionDetail() {
     },
     staleTime: RICH_CONTENT_STALE_TIME,
   });
-  useQuestionRead(id, sessionVersion, String(question?.id ?? '') === id);
 
   const followMutation = useOptimisticToggle<ZhihuQuestionDetail>({
     queryKey: ['question', id, isAuthenticated, sessionVersion],
@@ -810,6 +809,11 @@ export default function QuestionDetail() {
 
   return (
     <View type="default" className="flex-1">
+      <QuestionReadReport
+        questionId={id}
+        sessionVersion={sessionVersion}
+        ready={String(question?.id ?? '') === id}
+      />
       <ShareMenu
         visible={menuVisible}
         onClose={() => setMenuSelection(null)}

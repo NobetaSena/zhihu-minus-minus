@@ -69,6 +69,7 @@ import {
 import { useHomeTabPress } from '@/components/home/useHomeTabPress';
 import { PullToRefresh } from '@/components/PullToRefresh';
 import { QueryErrorView } from '@/components/QueryErrorView';
+import { ActiveScreenTracker } from '@/components/ReadReports';
 import { RecentMoments } from '@/components/RecentMoments';
 import { TabBarExpandOnScrollUp } from '@/components/TabBarExpandOnScrollUp';
 import { Text, useThemeColor, View } from '@/components/Themed';
@@ -1165,10 +1166,12 @@ const FeedList = React.forwardRef<
       isFeedLoading ||
       (isPending && isPaused) ||
       (!cookies && !guestCookieReady);
+    const activeRef = useRef(false);
     const fetchNextPage = useFeedPageReadTouch(
       feedQueryKey,
       fetchNextFeedPage,
       isActive && !isRefreshing,
+      activeRef,
     );
     const cancelPendingIntentRef = useRef<() => void>(() => {});
 
@@ -1328,149 +1331,154 @@ const FeedList = React.forwardRef<
     }));
 
     return (
-      <PullToRefresh
-        enabled={isActive}
-        indicatorTop={contentTop}
-        onRefresh={handleRefresh}
-        refreshing={isRefreshing}
-        backgroundColor={backgroundColor}
-        indicatorColor={tintColor}
-        indicatorTrackColor={indicatorTrackColor}
-      >
-        <AnimatedFlashList
-          ref={flashListRef}
-          showsVerticalScrollIndicator={false}
-          bounces
-          alwaysBounceVertical
-          nestedScrollEnabled
-          overScrollMode="never"
-          data={flattenedData}
-          extraData={collapsedRowProps}
-          keyExtractor={(item, index) => {
-            if (isCollapsedGroup(item)) return `collapsed-${item.groupKey}`;
-            const key = getInMemoryFeedKey(item);
-            return `feed-${key || index}`;
-          }}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.5}
-          onViewableItemsChanged={onViewableItemsChanged}
-          viewabilityConfig={viewabilityConfig}
-          onScroll={scrollHandler}
-          scrollEventThrottle={16}
-          contentContainerStyle={{
-            paddingTop: contentTop,
-            paddingBottom: 120,
-          }}
-          renderItem={({ item }: { item: FeedListItem }) => {
-            if (isCollapsedGroup(item)) {
-              return (
-                <CollapsedContentRow group={item} {...collapsedRowProps} />
-              );
-            }
-            return tab === 'hot' ? (
-              // tab 在该 FeedList 实例生命周期内不变，是可靠的运行时判别：
-              // hot tab 的 data 只含 HotItem，其余 tab 只含 FeedItem（折叠行已在上层排除）。
-              <HotCard item={item as HotItem} />
-            ) : (
-              <FeedCard
-                item={item as FeedItem}
-                tab={tab}
-                onUninterested={
-                  tab === 'recommend' && cookies && localAccountKey
-                    ? markUninterested
-                    : undefined
-                }
-              />
-            );
-          }}
-          ListHeaderComponent={
-            cookies && tab === 'following' ? (
-              <RecentMoments
-                isActive={isActive}
-                parentGesture={pagerGesture}
-                onInteractionChange={onRecentMomentsInteractionChange}
-              />
-            ) : null
-          }
-          ListFooterComponent={
-            isFetchNextPageError ? (
-              <QueryErrorView
-                compact
-                message="更多内容加载失败"
-                error={feedError}
-                onRetry={() => {
-                  cancelPendingIntent();
-                  void fetchNextPage();
-                }}
-              />
-            ) : isFetchingNextPage || isPendingIntent ? (
-              <View style={styles.footerContainer}>
-                <ThemedLoadingIndicator
-                  size={22}
-                  color={tintColor}
-                  trackColor={indicatorTrackColor}
+      <>
+        <ActiveScreenTracker activeRef={activeRef} />
+        <PullToRefresh
+          enabled={isActive}
+          indicatorTop={contentTop}
+          onRefresh={handleRefresh}
+          refreshing={isRefreshing}
+          backgroundColor={backgroundColor}
+          indicatorColor={tintColor}
+          indicatorTrackColor={indicatorTrackColor}
+        >
+          <AnimatedFlashList
+            ref={flashListRef}
+            showsVerticalScrollIndicator={false}
+            bounces
+            alwaysBounceVertical
+            nestedScrollEnabled
+            overScrollMode="never"
+            data={flattenedData}
+            extraData={collapsedRowProps}
+            keyExtractor={(item, index) => {
+              if (isCollapsedGroup(item)) return `collapsed-${item.groupKey}`;
+              const key = getInMemoryFeedKey(item);
+              return `feed-${key || index}`;
+            }}
+            onEndReached={handleEndReached}
+            onEndReachedThreshold={0.5}
+            onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={viewabilityConfig}
+            onScroll={scrollHandler}
+            scrollEventThrottle={16}
+            contentContainerStyle={{
+              paddingTop: contentTop,
+              paddingBottom: 120,
+            }}
+            renderItem={({ item }: { item: FeedListItem }) => {
+              if (isCollapsedGroup(item)) {
+                return (
+                  <CollapsedContentRow group={item} {...collapsedRowProps} />
+                );
+              }
+              return tab === 'hot' ? (
+                // tab 在该 FeedList 实例生命周期内不变，是可靠的运行时判别：
+                // hot tab 的 data 只含 HotItem，其余 tab 只含 FeedItem（折叠行已在上层排除）。
+                <HotCard item={item as HotItem} />
+              ) : (
+                <FeedCard
+                  item={item as FeedItem}
+                  tab={tab}
+                  onUninterested={
+                    tab === 'recommend' && cookies && localAccountKey
+                      ? markUninterested
+                      : undefined
+                  }
                 />
-              </View>
-            ) : (filterEnabled || localDedupEnabled) &&
-              !isError &&
-              !isRefreshing &&
-              !isRefetching &&
-              !isLoading &&
-              flattenedData.length <= MIN_RENDERABLE_ITEMS &&
-              (!hasNextPage || autoFetchExhausted) ? (
-              hasNextPage ? (
-                <BouncyButton
-                  onPress={() => {
+              );
+            }}
+            ListHeaderComponent={
+              cookies && tab === 'following' ? (
+                <RecentMoments
+                  isActive={isActive}
+                  parentGesture={pagerGesture}
+                  onInteractionChange={onRecentMomentsInteractionChange}
+                />
+              ) : null
+            }
+            ListFooterComponent={
+              isFetchNextPageError ? (
+                <QueryErrorView
+                  compact
+                  message="更多内容加载失败"
+                  error={feedError}
+                  onRetry={() => {
                     cancelPendingIntent();
                     void fetchNextPage();
                   }}
-                  className="items-center p-5"
-                >
-                  <Text type="primary">过滤后内容偏少，点击继续加载</Text>
-                </BouncyButton>
+                />
+              ) : isFetchingNextPage || isPendingIntent ? (
+                <View style={styles.footerContainer}>
+                  <ThemedLoadingIndicator
+                    size={22}
+                    color={tintColor}
+                    trackColor={indicatorTrackColor}
+                  />
+                </View>
+              ) : (filterEnabled || localDedupEnabled) &&
+                !isError &&
+                !isRefreshing &&
+                !isRefetching &&
+                !isLoading &&
+                flattenedData.length <= MIN_RENDERABLE_ITEMS &&
+                (!hasNextPage || autoFetchExhausted) ? (
+                hasNextPage ? (
+                  <BouncyButton
+                    onPress={() => {
+                      cancelPendingIntent();
+                      void fetchNextPage();
+                    }}
+                    className="items-center p-5"
+                  >
+                    <Text type="primary">过滤后内容偏少，点击继续加载</Text>
+                  </BouncyButton>
+                ) : (
+                  <Text
+                    type="secondary"
+                    style={{ textAlign: 'center', margin: 20, fontSize: 12 }}
+                  >
+                    过滤后内容偏少，已无更多可加载
+                  </Text>
+                )
+              ) : isError ||
+                (isLoading && flattenedData.length === 0) ||
+                (flattenedData.length === 0 &&
+                  !(
+                    filterEnabled || localDedupEnabled
+                  )) ? null : !hasNextPage ? (
+                <View style={styles.footerContainer}>
+                  <Text type="secondary" style={styles.footerText}>
+                    暂时没有更多内容
+                  </Text>
+                </View>
+              ) : hasNextPage ? (
+                <View style={styles.footerContainer}>
+                  <Text type="secondary" style={styles.footerText}>
+                    继续上滑加载
+                  </Text>
+                </View>
+              ) : null
+            }
+            ListEmptyComponent={
+              isRefreshing ? null : isLoading || isRefetching ? (
+                <View className="flex-1 items-center justify-center mt-[100px] bg-transparent">
+                  <ThemedLoadingIndicator size={36} color={tintColor} />
+                </View>
+              ) : isError ? (
+                <QueryErrorView
+                  message={`Feed 加载失败：${getZhihuErrorMessage(feedError)}`}
+                  onRetry={() => void refetch()}
+                />
               ) : (
-                <Text
-                  type="secondary"
-                  style={{ textAlign: 'center', margin: 20, fontSize: 12 }}
-                >
-                  过滤后内容偏少，已无更多可加载
-                </Text>
+                <View className="flex-1 items-center justify-center mt-[100px] bg-transparent">
+                  <Text type="secondary">暂无内容 喵~</Text>
+                </View>
               )
-            ) : isError ||
-              (isLoading && flattenedData.length === 0) ||
-              (flattenedData.length === 0 &&
-                !(filterEnabled || localDedupEnabled)) ? null : !hasNextPage ? (
-              <View style={styles.footerContainer}>
-                <Text type="secondary" style={styles.footerText}>
-                  暂时没有更多内容
-                </Text>
-              </View>
-            ) : hasNextPage ? (
-              <View style={styles.footerContainer}>
-                <Text type="secondary" style={styles.footerText}>
-                  继续上滑加载
-                </Text>
-              </View>
-            ) : null
-          }
-          ListEmptyComponent={
-            isRefreshing ? null : isLoading || isRefetching ? (
-              <View className="flex-1 items-center justify-center mt-[100px] bg-transparent">
-                <ThemedLoadingIndicator size={36} color={tintColor} />
-              </View>
-            ) : isError ? (
-              <QueryErrorView
-                message={`Feed 加载失败：${getZhihuErrorMessage(feedError)}`}
-                onRetry={() => void refetch()}
-              />
-            ) : (
-              <View className="flex-1 items-center justify-center mt-[100px] bg-transparent">
-                <Text type="secondary">暂无内容 喵~</Text>
-              </View>
-            )
-          }
-        />
-      </PullToRefresh>
+            }
+          />
+        </PullToRefresh>
+      </>
     );
   },
 );

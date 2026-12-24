@@ -20,12 +20,9 @@ jest.mock('../src/api/zhihu/lastRead', () => ({ touchAnswersRead: jest.fn() }));
 jest.mock('../src/api/client', () => ({
   hasAuthenticationCookie: (cookie: string | null) => Boolean(cookie),
 }));
-let mockActive = true;
+const activeRef = { current: true };
 let mockSessionVersion = 1;
 let mockCookies: string | null = 'synthetic-authentication';
-jest.mock('../src/hooks/useActiveScreen', () => ({
-  useActiveScreen: () => mockActive,
-}));
 jest.mock('../src/store/useAuthStore', () => ({
   getAuthSessionVersion: () => mockSessionVersion,
   useAuthStore: Object.assign(
@@ -114,7 +111,7 @@ async function setup(
   );
   const host = await renderHook(
     ({ scope, enabled, active }: FeedProps) => {
-      mockActive = active;
+      activeRef.current = active;
       const queryKey = ['feed-touch', scope];
       const query = useInfiniteQuery({
         queryKey,
@@ -135,7 +132,12 @@ async function setup(
         getNextPageParam: (lastPage, _pages, _lastParam, pageParams) =>
           getNextUnvisitedFeedPage(lastPage.nextUrl, pageParams),
       });
-      const next = useFeedPageReadTouch(queryKey, query.fetchNextPage, enabled);
+      const next = useFeedPageReadTouch(
+        queryKey,
+        query.fetchNextPage,
+        enabled,
+        activeRef,
+      );
       return { ...query, next };
     },
     {
@@ -150,7 +152,7 @@ async function setup(
 }
 
 beforeEach(() => {
-  mockActive = true;
+  activeRef.current = true;
   mockSessionVersion = 1;
   mockCookies = 'synthetic-authentication';
   jest.mocked(touchAnswersRead).mockReset().mockResolvedValue(undefined);
