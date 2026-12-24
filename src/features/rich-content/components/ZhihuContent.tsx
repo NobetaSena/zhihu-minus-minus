@@ -35,6 +35,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import {
   usePaneActive,
   usePaneEntering,
+  useSettledPaneActive,
 } from '@/features/adaptive-layout/PaneContext';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import type {
@@ -350,7 +351,23 @@ export const ZhihuContent: React.FC<ZhihuContentProps> = React.memo(
     const paneActive = usePaneActive();
     // 页面还在滑进来时只排第一屏，后面的正文等停下再排。
     const paneEntering = usePaneEntering();
-    const selectionEnabled = selectable && paneActive;
+    // --- Segment reaction from text selection ---
+    const [textSelection, setTextSelection] =
+      useState<TextSelectionInfo | null>(null);
+    // Focusing the composer collapses the system selection. Keep the original
+    // excerpt for the draft until the reader closes it or changes answers.
+    const [commentSelection, setCommentSelection] =
+      useState<TextSelectionInfo | null>(null);
+    // 安卓开关「可选中」要把整篇正文重新设一遍。没在选字时等页面切换的动画放完再开关；
+    // 正在选字就立刻关掉，免得选区和浮条留在新页面上。
+    const settledPaneActive = useSettledPaneActive();
+    const selectingWhenCovered = useRef(false);
+    if (paneActive)
+      selectingWhenCovered.current = !!(textSelection || commentSelection);
+    const selectionEnabled =
+      selectable &&
+      settledPaneActive &&
+      (paneActive || !selectingWhenCovered.current);
     const settings = useSettingsStore();
     const fontSizeScale = fontSizeOverride ?? settings.fontSizeScale;
     const lineHeightScale = lineHeightOverride ?? settings.lineHeightScale;
@@ -676,13 +693,6 @@ export const ZhihuContent: React.FC<ZhihuContentProps> = React.memo(
       [handleInternalLink, surfaceColor, colorScheme],
     );
 
-    // --- Segment reaction from text selection ---
-    const [textSelection, setTextSelection] =
-      useState<TextSelectionInfo | null>(null);
-    // Focusing the composer collapses the system selection. Keep the original
-    // excerpt for the draft until the reader closes it or changes answers.
-    const [commentSelection, setCommentSelection] =
-      useState<TextSelectionInfo | null>(null);
     const contentSource = useMemo(
       () => ({
         content,

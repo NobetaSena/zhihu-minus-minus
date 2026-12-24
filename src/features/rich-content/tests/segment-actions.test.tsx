@@ -32,6 +32,7 @@ let mockNativeProps: ComponentProps<typeof ZhihuNativeContent>;
 let mockDomProps: ZhihuDOMContentProps;
 let mockSegmentTapEnabled = true;
 let mockPaneActive = true;
+let mockSettledPaneActive = true;
 let mockPaneEntering = false;
 let mockCommentSheet: ComponentProps<typeof SelectionCommentSheet>;
 let mockActionSheetTitle: string | undefined;
@@ -42,6 +43,7 @@ jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/features/adaptive-layout/PaneContext', () => ({
   usePaneActive: () => mockPaneActive,
+  useSettledPaneActive: () => mockSettledPaneActive,
   usePaneEntering: () => mockPaneEntering,
   usePaneDimensions: () => ({ width: 390, height: 844 }),
 }));
@@ -316,6 +318,7 @@ beforeEach(() => {
   mockCloseActions = undefined;
   mockSegmentTapEnabled = true;
   mockPaneActive = true;
+  mockSettledPaneActive = true;
   mockPaneEntering = false;
 });
 
@@ -545,12 +548,25 @@ it.each(['webview', 'native-v2'] as const)(
     await host.rerender(page());
     await act(select());
     const beforeLeaving = select();
+    // 正在选字：一盖住就收掉，之后不能又打开。
+    const isSelectable = () =>
+      (renderer === 'webview' ? mockDomProps : mockNativeProps).selectable;
     mockPaneActive = false;
+    await host.rerender(page());
+    expect(isSelectable()).toBe(false);
+    await act(beforeLeaving);
+    expect(reading.queryByText(selection.text)).toBeNull();
+    await host.rerender(page());
+    expect(isSelectable()).toBe(false);
+    mockSettledPaneActive = false;
+    await host.rerender(page());
+    mockPaneActive = true;
     await host.rerender(page());
     await act(beforeLeaving);
     expect(reading.queryByText(selection.text)).toBeNull();
-    mockPaneActive = true;
+    mockSettledPaneActive = true;
     await host.rerender(page());
+    expect(isSelectable()).toBe(true);
     await act(beforeLeaving);
     expect(reading.queryByText(selection.text)).toBeNull();
 
@@ -571,6 +587,36 @@ it.each(['webview', 'native-v2'] as const)(
     client.clear();
   },
 );
+
+it('waits for the page switch to finish before switching text selection when nothing is selected', async () => {
+  const client = new QueryClient();
+  const page = () => (
+    <QueryClientProvider client={client}>
+      <ZhihuContent
+        content="<p>正文</p>"
+        objectId="42"
+        type="answer"
+        renderer="native-v2"
+        // 每次都是新数组，组件才会重画并读到新的可见状态。
+        segmentInfos={[]}
+      />
+    </QueryClientProvider>
+  );
+  const host = await render(page());
+  const step = async (active: boolean, settled: boolean) => {
+    mockPaneActive = active;
+    mockSettledPaneActive = settled;
+    await host.rerender(page());
+    return mockNativeProps.selectable;
+  };
+  expect(await step(true, true)).toBe(true);
+  expect(await step(false, true)).toBe(true);
+  expect(await step(false, false)).toBe(false);
+  expect(await step(true, false)).toBe(false);
+  expect(await step(true, true)).toBe(true);
+  await host.unmount();
+  client.clear();
+});
 
 it('keeps selection and links when segment highlights are hidden and restores segment actions when shown', async () => {
   const client = new QueryClient();
