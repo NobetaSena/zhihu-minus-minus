@@ -119,6 +119,9 @@ const mockGradientMask = jest.fn(() => null);
 jest.mock('../src/components/GradientMaskOverlay', () => ({
   GradientMaskOverlay: () => mockGradientMask(),
 }));
+jest.mock('../src/features/rich-content', () => ({
+  RichContentWarmup: () => null,
+}));
 jest.mock('../src/components/UpdateChecker', () => ({
   UpdateChecker: () => null,
 }));
